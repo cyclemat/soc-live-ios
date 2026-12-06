@@ -4,6 +4,11 @@
 
 ## 0.2.31 – 2026-12-06 *(Beta)*
 
+**Geändert**
+- Lizenz: statt PolyForm Noncommercial eine eigene Lizenz (DE maßgeblich, EN-Übersetzung) – Quellcode ansehen,
+  selbst bauen und beitragen ist erlaubt, eine eigene Veröffentlichung der App (App Store, TestFlight, alternative
+  Marktplätze, AltStore-Quellen, IPA weitergeben) nicht.
+
 **Verbessert**
 - Ganze Seiten hochkant *(Beta)*: Victron-Übersicht (Reiter fest unten, Inhalt untereinander), Heizungsseite
   (Funktionstasten unter den Werten) und die neue Wasserwaagen-Seite (Draufsicht und Libelle untereinander) füllen
