@@ -1,0 +1,61 @@
+# Baut S.O.C. Live als unsignierte .ipa und legt sie als Vorab-Version (Release) ab.
+# Nur von Hand starten: Actions -> "IPA bauen" -> Run workflow (bzw. gh workflow run build-ipa.yml).
+# Unsigniert = beim Aufspielen signiert Sideloadly/AltStore mit der eigenen Apple-ID (kostenlos: 7 Tage gueltig).
+name: IPA bauen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode-Version
+        run: xcodebuild -version
+
+      - name: Bauen (ohne Signatur)
+        run: |
+          set -o pipefail
+          xcodebuild -project SOCLive.xcodeproj -target SOCLive -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee build.log | grep -E "error:|warning:|BUILD" || true
+          test -d build/Release-iphoneos/SOCLive.app
+
+      - name: IPA packen
+        run: |
+          VER=$(grep -m1 "MARKETING_VERSION" SOCLive.xcodeproj/project.pbxproj | sed -E 's/.*= *([^;]+);/\1/')
+          echo "VER=$VER" >> "$GITHUB_ENV"
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/SOCLive.app Payload/
+          zip -qry "SOCLive-$VER.ipa" Payload
+          ls -la *.ipa
+
+      - name: Als Datei am Lauf ablegen
+        uses: actions/upload-artifact@v4
+        with:
+          name: SOCLive-ipa
+          path: "*.ipa"
+
+      - name: Vorab-Version (Release) aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$VER-beta"
+          NOTES="Unsignierte Test-App (Beta). Aufspielen mit Sideloadly oder AltStore, siehe docs/Anleitung-Xcode.md – mit kostenloser Apple-ID läuft sie nur 7 Tage, dann neu aufspielen. / Unsigned test app (beta). Install with Sideloadly or AltStore, see docs/Guide-Xcode-EN.md – with a free Apple ID it runs for 7 days only, then re-install."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "SOCLive-$VER.ipa" --clobber
+          else
+            gh release create "$TAG" "SOCLive-$VER.ipa" --prerelease --title "S.O.C. Live iOS $VER (Beta)" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi
+
+      - name: Build-Log bei Fehler
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log

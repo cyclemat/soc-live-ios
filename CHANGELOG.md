@@ -15,3 +15,5 @@
 - Lokale Version: direkt im WLAN, von unterwegs über die Tailscale-App. Eingebautes Tailscale wie bei Android
   folgt, sobald diese Version auf dem iPhone läuft.
 - Anleitung für Xcode ohne Vorwissen (DE/EN).
+- Fertige, unsignierte App-Datei (`.ipa`) per GitHub-Action (nur von Hand gestartet) unter Releases; aufspielen ohne
+  Mac mit Sideloadly oder AltStore. Mit kostenloser Apple-ID 7 Tage gültig.

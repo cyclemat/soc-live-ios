@@ -7,7 +7,10 @@ iPhone – wie die Android-App „S.O.C. Live“: Kacheln wie am Panel, antippen
 
 - **Noch nicht im App Store.** Wer einen Mac hat, bringt die App mit Xcode selbst aufs iPhone – kostenlos, mit
   normaler Apple-ID: **[Anleitung Schritt für Schritt](docs/Anleitung-Xcode.md)**.
-- **Ohne Mac:** Die Live-Ansicht lässt sich auch in Safari auf den Home-Bildschirm legen (Wiki-Seite
+- **Ohne Mac:** fertige App-Datei (`.ipa`) unter **Releases** herunterladen und mit **Sideloadly** oder **AltStore**
+  (Windows oder Mac) aufspielen – [Anleitung, Weg B](docs/Anleitung-Xcode.md#weg-b-ohne-mac--fertige-app-mit-sideloadly-oder-altstore).
+- ⚠️ **Mit kostenloser Apple-ID läuft die App nur 7 Tage**, dann neu aufspielen (Einstellungen bleiben).
+- **Ganz ohne App:** Die Live-Ansicht lässt sich auch in Safari auf den Home-Bildschirm legen (Wiki-Seite
   [iPhone](https://github.com/cyclemat/simple-open-camper/wiki/iPhone)).
 - **Von unterwegs:** über die Tailscale-App auf dem iPhone (Panel mit Tailscale im selben Tailnet).
 - Zurück zur Einrichtung: mit **zwei Fingern eine Sekunde** auf den Bildschirm drücken.
@@ -27,7 +30,10 @@ like the Android app "S.O.C. Live": tiles as on the panel, tap to switch, long p
 
 - **Not in the App Store yet.** If you have a Mac, put the app on your iPhone yourself with Xcode – free, with a
   normal Apple ID: **[step-by-step guide](docs/Guide-Xcode-EN.md)**.
-- **Without a Mac:** add the live view to the home screen in Safari (wiki page
+- **Without a Mac:** download the ready-made app file (`.ipa`) under **Releases** and install it with **Sideloadly** or
+  **AltStore** (Windows or Mac) – [guide, way B](docs/Guide-Xcode-EN.md#way-b-without-a-mac--ready-made-app-with-sideloadly-or-altstore).
+- ⚠️ **With a free Apple ID the app runs for 7 days only**, then re-install (settings are kept).
+- **No app at all:** add the live view to the home screen in Safari (wiki page
   [iPhone](https://github.com/cyclemat/simple-open-camper/wiki/EN-iPhone)).
 - **When away:** via the Tailscale app on the iPhone (panel with Tailscale in the same tailnet).
 - Back to setup: press the screen with **two fingers for one second**.

@@ -3,6 +3,18 @@
 This guide puts the **S.O.C. Live** app on your own iPhone or iPad using **Xcode**. You do **not** need a paid Apple
 developer account – a normal Apple ID is enough.
 
+**Two ways:**
+
+- **Without a Mac – ready-made app with Sideloadly or AltStore** (Windows PC or Mac): see
+  [way B](#way-b-without-a-mac--ready-made-app-with-sideloadly-or-altstore) below.
+- **With a Mac and Xcode**, building it yourself: way A, steps 1–7 right here.
+
+> ⚠️ **With a free Apple ID the app runs for 7 days only, on both ways.** After that it won't start and has to be
+> re-installed (settings and password are kept). Without this limit only with an Apple developer account
+> (99 € / year) via TestFlight.
+
+# Way A: with a Mac and Xcode
+
 > **Beta:** The iPhone app is new and has hardly been tested on real devices. Please report back as an issue at
 > [simple-open-camper](https://github.com/cyclemat/simple-open-camper/issues) (with the Xcode error message or a
 > screenshot).
@@ -97,3 +109,46 @@ developer account – a normal Apple ID is enough.
 **Troubleshooting for advanced users:** On the Mac in Safari, **Settings → Advanced** → enable "Show features for web
 developers". With the app running: Safari → **Develop → [your iPhone] → page** – shows the console of the live view
 (please copy error messages into the issue).
+
+---
+
+# Way B: without a Mac – ready-made app with Sideloadly or AltStore
+
+GitHub builds the ready-made app file (**`.ipa`**). It is **not signed** – **Sideloadly** or **AltStore** does that when
+installing, with your own free Apple ID. Both are third-party programs (not from Apple) and run on **Windows and
+macOS**.
+
+> ⚠️ **The app runs for 7 days only**, then it won't start any more. Just re-install it – settings and password are
+> kept. AltStore can renew it automatically (see below).
+
+**Get the app file:** On this project's GitHub page open the latest version under **"Releases"** on the right and
+download **`SOCLive-….ipa`**.
+
+**Prepare the iPhone** (as in way A): connect it with the cable, "Trust This Computer" → **Trust**, and switch on
+**Developer Mode** (Settings → Privacy & Security → Developer Mode; may only appear after the first install).
+
+### With Sideloadly (easiest)
+
+1. Download and install Sideloadly from the official site **sideloadly.io**. On Windows it also needs **iTunes and
+   iCloud** – Sideloadly's site explains which version (the one from Apple's website, not from the Microsoft Store).
+2. Connect and unlock the iPhone. It shows up at the top in Sideloadly.
+3. Drag the **`.ipa` file** into the Sideloadly window.
+4. Enter your Apple ID under **Apple ID** → **Start**. Enter the password and, if asked, the verification code.
+5. On the iPhone: **Settings → General → VPN & Device Management** → your Apple ID → **Trust**.
+6. Start **S.O.C. Live** – continue as in step 7 above ("First start").
+
+**After 7 days:** repeat steps 2–4.
+
+### With AltStore (renews automatically)
+
+1. Install **AltServer** from the official site **altstore.io** on the PC or Mac (on Windows also iTunes and iCloud
+   from Apple's website).
+2. Use AltServer to put **AltStore on the iPhone** (AltServer icon in the taskbar/menu bar → "Install AltStore" →
+   choose the iPhone → enter Apple ID) and **trust** it on the iPhone as above.
+3. Get the **`.ipa` file** onto the iPhone (e.g. download it in Safari → it ends up in "Files").
+4. In **AltStore → "My Apps" → "+"** choose the `.ipa`.
+5. **Renewing:** AltStore renews the app by itself as long as the PC/Mac with AltServer running is on the same Wi-Fi
+   (AltStore shows the remaining days under "My Apps").
+
+**Tip:** If you don't want to enter your main Apple ID into a third-party program, create a second free Apple ID for
+it. With a free Apple ID at most **3 own apps** can be on the device at the same time.

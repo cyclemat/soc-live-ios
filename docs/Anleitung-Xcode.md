@@ -3,6 +3,18 @@
 Diese Anleitung bringt die App **S.O.C. Live** mit **Xcode** auf dein eigenes iPhone oder iPad. Du brauchst dafür
 **kein** kostenpflichtiges Apple-Entwicklerkonto – eine normale Apple-ID reicht.
 
+**Zwei Wege:**
+
+- **Ohne Mac – fertige App mit Sideloadly oder AltStore** (Windows-PC oder Mac): siehe
+  [Weg B](#weg-b-ohne-mac--fertige-app-mit-sideloadly-oder-altstore) unten.
+- **Mit Mac und Xcode** selbst bauen: Weg A, die Schritte 1–7 gleich hier.
+
+> ⚠️ **Mit kostenloser Apple-ID läuft die App auf beiden Wegen nur 7 Tage.** Danach startet sie nicht mehr und muss
+> neu aufgespielt werden (Einstellungen und Passwort bleiben erhalten). Ohne diese Grenze geht es erst mit einem
+> Apple-Entwicklerkonto (99 € im Jahr) über TestFlight.
+
+# Weg A: mit Mac und Xcode
+
 > **Beta:** Die iPhone-App ist neu und noch kaum an echten Geräten getestet. Rückmeldungen bitte als Issue bei
 > [simple-open-camper](https://github.com/cyclemat/simple-open-camper/issues) (Fehlermeldung von Xcode oder
 > Bildschirmfoto dazu).
@@ -98,3 +110,48 @@ im Tailnet eintragen. Tailscale muss dabei eingeschaltet sein (VPN-Symbol oben).
 **Fehlersuche für Fortgeschrittene:** Am Mac in Safari unter **Einstellungen → Erweitert** „Funktionen für
 Webentwickler anzeigen“ einschalten. Bei laufender App: Safari → **Entwickler → [dein iPhone] → Seite** – zeigt die
 Konsole der Live-Ansicht (Fehlermeldungen bitte ins Issue kopieren).
+
+---
+
+# Weg B: ohne Mac – fertige App mit Sideloadly oder AltStore
+
+Die fertige App-Datei (**`.ipa`**) baut GitHub. Sie ist **nicht signiert** – das erledigt beim Aufspielen
+**Sideloadly** oder **AltStore** mit deiner eigenen, kostenlosen Apple-ID. Beide sind Programme von Dritten (nicht von
+Apple) und laufen unter **Windows und macOS**.
+
+> ⚠️ **Die App läuft nur 7 Tage**, dann startet sie nicht mehr. Danach einfach neu aufspielen – Einstellungen und
+> Passwort bleiben erhalten. AltStore kann das automatisch erneuern (siehe unten).
+
+**App-Datei holen:** Auf der GitHub-Seite dieses Projekts rechts unter **„Releases“** die neueste Version öffnen und
+**`SOCLive-….ipa`** herunterladen.
+
+**iPhone vorbereiten** (wie bei Weg A): per Kabel anschließen, „Diesem Computer vertrauen“ → **Vertrauen**, und
+**Entwicklermodus** einschalten (Einstellungen → Datenschutz & Sicherheit → Entwicklermodus; erscheint evtl. erst
+nach dem ersten Aufspielen).
+
+### Mit Sideloadly (am einfachsten)
+
+1. Sideloadly von der offiziellen Seite **sideloadly.io** herunterladen und installieren. Unter Windows braucht es
+   zusätzlich **iTunes und iCloud** – Sideloadly erklärt auf seiner Seite, welche Fassung (die von der Apple-Website,
+   nicht aus dem Microsoft Store).
+2. iPhone per Kabel anschließen und entsperren. Es erscheint oben in Sideloadly.
+3. Die **`.ipa`-Datei** in das Sideloadly-Fenster ziehen.
+4. Bei **Apple ID** deine Apple-ID eintragen → **Start**. Passwort und ggf. den Bestätigungscode eingeben.
+5. Am iPhone: **Einstellungen → Allgemein → VPN und Geräteverwaltung** → deine Apple-ID → **Vertrauen**.
+6. **S.O.C. Live** starten – weiter wie in Schritt 7 oben („Erster Start“).
+
+**Nach 7 Tagen:** Schritte 2–4 wiederholen.
+
+### Mit AltStore (erneuert automatisch)
+
+1. **AltServer** von der offiziellen Seite **altstore.io** auf dem PC oder Mac installieren (unter Windows ebenfalls
+   iTunes und iCloud von der Apple-Website).
+2. Mit AltServer **AltStore aufs iPhone** bringen (AltServer-Symbol in der Taskleiste/Menüleiste → „Install AltStore“
+   → iPhone wählen → Apple-ID eingeben) und am iPhone wie oben **vertrauen**.
+3. Die **`.ipa`-Datei** aufs iPhone bringen (z. B. in Safari herunterladen → landet in „Dateien“).
+4. In **AltStore → „My Apps“ → „+“** die `.ipa` auswählen.
+5. **Erneuern:** AltStore erneuert die App von selbst, solange der PC/Mac mit laufendem AltServer im selben WLAN ist
+   (in AltStore unter „My Apps“ siehst du die verbleibenden Tage).
+
+**Tipp:** Wer seine Haupt-Apple-ID nicht in ein Fremdprogramm eingeben möchte, legt dafür eine zweite, kostenlose
+Apple-ID an. Mit kostenloser Apple-ID gehen höchstens **3 eigene Apps** gleichzeitig aufs Gerät.
