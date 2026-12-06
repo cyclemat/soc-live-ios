@@ -31,9 +31,9 @@ developer account – a normal Apple ID is enough.
 - On this project's GitHub page click **"Code" → "Download ZIP"** at the top.
 - Double-click the ZIP file in Finder – you get a folder `soc-live-ios-main`.
 - (If you know Git: `git clone https://github.com/cyclemat/soc-live-ios.git`)
-- **Tailscale test version** (branch `tailscale`): also download **`Soctun.xcframework.zip`** from the "Tailscale test"
+- **Tailscale component:** also download **`Soctun.xcframework.zip`** from the latest
   pre-release under **Releases** and unzip it into a folder **`Frameworks`** in the project folder (you then have
-  `Frameworks/Soctun.xcframework`). That is the Tailscale component – this version doesn't build without it.
+  `Frameworks/Soctun.xcframework`). The app doesn't build without it (from 0.2.30).
 
 ## 2. Open the project
 
@@ -84,9 +84,9 @@ developer account – a normal Apple ID is enough.
 4. Enter the panel's **access password** – the app remembers it.
 5. **Back to setup:** press the screen with **two fingers for one second**.
 
-**When away:** install the free **Tailscale** app from the App Store and sign in with the same account as the panel
-(wiki page "Tailscale"). Then enter the panel's 100.x address or tailnet name in S.O.C. Live. Tailscale must be on
-(VPN icon at the top).
+**When away:** Tailscale is built into the app (from 0.2.30, the Tailscale app is not needed). In the setup, enable
+"Connect via Tailscale", sign in with the same Tailscale account as the panel (wiki page "Tailscale") and let it
+search for the panel or enter its 100.x address or tailnet name.
 
 ## Good to know
 
@@ -106,7 +106,7 @@ developer account – a normal Apple ID is enough.
 | "Developer Mode disabled" | Switch on Developer Mode (step 5.2). |
 | "Untrusted Developer" / app doesn't start | Settings → General → VPN & Device Management → Trust. |
 | Project won't open ("future Xcode project file format") | Xcode too old – update to version 16 or later. |
-| "Panel not reachable" | Same Wi-Fi? Local network allowed (iPhone Settings → Privacy & Security → Local Network)? Away: Tailscale on? |
+| "Panel not reachable" | Same Wi-Fi? Local network allowed (iPhone Settings → Privacy & Security → Local Network)? Away: "Connect via Tailscale" on, Tailscale on at the panel? |
 | iPhone not in the list | Check the cable, unlock the iPhone, confirm "Trust"; Xcode → Window → Devices and Simulators. |
 
 **Troubleshooting for advanced users:** On the Mac in Safari, **Settings → Advanced** → enable "Show features for web

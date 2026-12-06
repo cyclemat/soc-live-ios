@@ -48,12 +48,12 @@ for the iPhone.
 
 ## ✨ What it does – in short
 
-- 📊 **Live view** of all panel pages and tiles, landscape and portrait, iPhone and iPad
+- 📊 **Live view** of all panel pages and tiles, landscape like the panel, portrait with full-size tiles to scroll, iPhone and iPad
 - 🔥 **Heater, Victron overview, spirit level** as whole pages like on the panel (firmware 0.2.29 or later)
 - 🔑 **Remembers the login:** the access password is asked once, then used automatically
 - 💡 **Keep screen on** and **full screen** without status bar – good for a fixed iPad in the camper
 - ⚙️ **Setup:** press the screen with **two fingers for one second** at any time
-- 🌐 **When away** via the Tailscale app (built-in Tailscale like on Android will follow)
+- 🌐 **When away** with built-in Tailscale like on Android – no Tailscale app needed
 
 ## 📦 Getting started
 
@@ -77,8 +77,8 @@ local network access and enter the access password.
 
 ## 🚧 Beta – testers welcome
 
-This app is **the local version**: it connects directly to the panel on the Wi-Fi (or via the Tailscale app).
-**Tailscale will be built into the app like on Android once this version runs properly on the iPhone.** It builds on
+The app connects directly to the panel on the Wi-Fi, and when away via the **built-in Tailscale** (like on Android,
+from 0.2.30). It builds on
 GitHub without errors – but it has hardly been tested on a real iPhone yet. Feedback is very welcome:
 
 - 💬 **[Discord](https://discord.gg/wvPvU5Mc6G)** – help, chat, beta tests

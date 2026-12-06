@@ -1,9 +1,7 @@
 # Baut S.O.C. Live als unsignierte .ipa und legt sie als Vorab-Version (Release) ab.
 # Nur von Hand starten: Actions -> "IPA bauen" -> Run workflow (bzw. gh workflow run build-ipa.yml --ref <zweig>).
 # Unsigniert = beim Aufspielen signiert Sideloadly/AltStore mit der eigenen Apple-ID (kostenlos: 7 Tage gueltig).
-#
-# Zweig "tailscale": mit eingebautem Tailscale (soctun/, per gomobile) – Datei und Vorab-Version heissen
-# "Tailscale-Test", damit sie nicht mit der lokalen Version verwechselt werden.
+# Mit eingebautem Tailscale (soctun/, per gomobile).
 name: IPA bauen
 
 on:
@@ -11,9 +9,6 @@ on:
 
 permissions:
   contents: write
-
-env:
-  ART: Tailscale-Test
 
 jobs:
   ipa:
@@ -52,7 +47,7 @@ jobs:
           echo "VER=$VER" >> "$GITHUB_ENV"
           mkdir -p Payload
           cp -R build/Release-iphoneos/SOCLive.app Payload/
-          zip -qry "SOCLive-$ART-$VER.ipa" Payload
+          zip -qry "SOCLive-$VER.ipa" Payload
           ls -la *.ipa
 
       - name: Als Datei am Lauf ablegen
@@ -65,13 +60,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v$VER-tailscale-test"
-          NOTES="Tailscale-Test: unsignierte Test-App (Beta) mit eingebautem Tailscale – ohne Tailscale-App, wie bei Android. Aufspielen mit Sideloadly oder AltStore, siehe docs/Anleitung-Xcode.md – mit kostenloser Apple-ID läuft sie nur 7 Tage, dann neu aufspielen. Soctun.xcframework.zip = Tailscale-Baustein für den Bau mit Xcode (in den Ordner Frameworks entpacken). / Tailscale test: unsigned test app (beta) with built-in Tailscale – no Tailscale app needed, like on Android. Install with Sideloadly or AltStore, see docs/Guide-Xcode-EN.md – with a free Apple ID it runs for 7 days only, then re-install. Soctun.xcframework.zip = Tailscale component for building with Xcode (unzip into the Frameworks folder)."
+          TAG="v$VER-beta"
+          NOTES="Unsignierte Test-App (Beta) mit eingebautem Tailscale – ohne Tailscale-App, wie bei Android. Aufspielen mit Sideloadly oder AltStore, siehe docs/Anleitung-Xcode.md – mit kostenloser Apple-ID läuft sie nur 7 Tage, dann neu aufspielen. Soctun.xcframework.zip = Tailscale-Baustein für den Bau mit Xcode (in den Ordner Frameworks entpacken). / Unsigned test app (beta) with built-in Tailscale – no Tailscale app needed, like on Android. Install with Sideloadly or AltStore, see docs/Guide-Xcode-EN.md – with a free Apple ID it runs for 7 days only, then re-install. Soctun.xcframework.zip = Tailscale component for building with Xcode (unzip into the Frameworks folder)."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "SOCLive-$ART-$VER.ipa" Soctun.xcframework.zip --clobber
+            gh release upload "$TAG" "SOCLive-$VER.ipa" Soctun.xcframework.zip --clobber
           else
-            gh release create "$TAG" "SOCLive-$ART-$VER.ipa" Soctun.xcframework.zip --prerelease \
-              --title "S.O.C. Live iOS $VER – Tailscale-Test (Beta)" --notes "$NOTES" --target "$GITHUB_SHA"
+            gh release create "$TAG" "SOCLive-$VER.ipa" Soctun.xcframework.zip --prerelease \
+              --title "S.O.C. Live iOS $VER (Beta)" --notes "$NOTES" --target "$GITHUB_SHA"
           fi
 
       - name: Build-Log bei Fehler

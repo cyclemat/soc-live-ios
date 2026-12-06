@@ -31,9 +31,8 @@ Diese Anleitung bringt die App **S.O.C. Live** mit **Xcode** auf dein eigenes iP
 - Auf der GitHub-Seite dieses Projekts oben auf **„Code“ → „Download ZIP“** klicken.
 - Die ZIP-Datei im Finder doppelklicken – es entsteht ein Ordner `soc-live-ios-main`.
 - (Wer Git kennt: `git clone https://github.com/cyclemat/soc-live-ios.git`)
-- **Tailscale-Test-Version** (Zweig `tailscale`): zusätzlich aus der Vorab-Version „Tailscale-Test“ unter **Releases**
-  die Datei **`Soctun.xcframework.zip`** laden und im Projektordner in einen Ordner **`Frameworks`** entpacken
-  (danach liegt dort `Frameworks/Soctun.xcframework`). Das ist der Tailscale-Baustein – ohne ihn baut diese Version nicht.
+- **Tailscale-Baustein:** zusätzlich aus der neuesten Vorab-Version unter **Releases** die Datei **`Soctun.xcframework.zip`** laden und im Projektordner in einen Ordner **`Frameworks`** entpacken
+  (danach liegt dort `Frameworks/Soctun.xcframework`). Ohne ihn baut die App nicht (ab 0.2.30).
 
 ## 2. Projekt öffnen
 
@@ -84,9 +83,9 @@ Diese Anleitung bringt die App **S.O.C. Live** mit **Xcode** auf dein eigenes iP
 4. Das **Zugangspasswort** des Panels eingeben – die App merkt es sich.
 5. **Zurück zur Einrichtung:** mit **zwei Fingern eine Sekunde** auf den Bildschirm drücken.
 
-**Von unterwegs:** die kostenlose App **Tailscale** aus dem App Store installieren und mit demselben Konto anmelden
-wie das Panel (Wiki-Seite „Tailscale“). Dann in S.O.C. Live als Adresse die 100.x-Adresse oder den Namen des Panels
-im Tailnet eintragen. Tailscale muss dabei eingeschaltet sein (VPN-Symbol oben).
+**Von unterwegs:** Tailscale ist in der App eingebaut (ab 0.2.30, die Tailscale-App wird nicht gebraucht). In der
+Einrichtung „Über Tailscale verbinden“ einschalten, mit demselben Tailscale-Konto anmelden wie das Panel (Wiki-Seite
+„Tailscale“) und das Panel suchen lassen oder seine 100.x-Adresse bzw. seinen Namen im Tailnet eintragen.
 
 ## Gut zu wissen
 
@@ -107,7 +106,7 @@ im Tailnet eintragen. Tailscale muss dabei eingeschaltet sein (VPN-Symbol oben).
 | „Developer Mode disabled“ | Entwicklermodus einschalten (Schritt 5.2). |
 | „Untrusted Developer“ / App startet nicht | Einstellungen → Allgemein → VPN und Geräteverwaltung → Vertrauen. |
 | Projekt lässt sich nicht öffnen („future Xcode project file format“) | Xcode zu alt – auf Version 16 oder neuer aktualisieren. |
-| „Panel nicht erreichbar“ | Gleiches WLAN? Lokales Netzwerk erlaubt (iPhone-Einstellungen → Datenschutz & Sicherheit → Lokales Netzwerk)? Unterwegs: Tailscale an? |
+| „Panel nicht erreichbar“ | Gleiches WLAN? Lokales Netzwerk erlaubt (iPhone-Einstellungen → Datenschutz & Sicherheit → Lokales Netzwerk)? Unterwegs: „Über Tailscale verbinden“ an, am Panel Tailscale an? |
 | iPhone erscheint nicht in der Liste | Kabel prüfen, iPhone entsperren, „Vertrauen“ bestätigen; Xcode → Window → Devices and Simulators. |
 
 **Fehlersuche für Fortgeschrittene:** Am Mac in Safari unter **Einstellungen → Erweitert** „Funktionen für

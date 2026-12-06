@@ -41,6 +41,13 @@ final class WebViewController: UIViewController {
         + "if(pw)p.then(function(r){if(r.ok&&window.SOCApp)SOCApp.savePassword(pw);});}}catch(e){}return p;};"
         + "setTimeout(function(){window.dispatchEvent(new Event('resize'));},50);})();"
 
+    // Hochkant: Kacheln in Originalgröße untereinander statt winzig verkleinert (Web/portrait.js, wie in der Android-App)
+    private static let portrait: String = {
+        guard let u = Bundle.main.url(forResource: "portrait", withExtension: "js"),
+              let s = try? String(contentsOf: u, encoding: .utf8) else { return "" }
+        return s
+    }()
+
     override var prefersStatusBarHidden: Bool { Prefs.fullscreen }
     override var prefersHomeIndicatorAutoHidden: Bool { Prefs.fullscreen }
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
@@ -190,6 +197,7 @@ final class WebViewController: UIViewController {
         ucc.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         if panel {
             ucc.addUserScript(WKUserScript(source: Self.inject, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+            ucc.addUserScript(WKUserScript(source: Self.portrait, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         }
     }
 

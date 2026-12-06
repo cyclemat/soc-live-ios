@@ -48,12 +48,12 @@ sie berechnet: Werte, Farben, Füllstände. Antippen schaltet, lange drücken ö
 
 ## ✨ Was sie kann – kurz
 
-- 📊 **Live-Ansicht** aller Seiten und Kacheln des Panels, quer und hochkant, iPhone und iPad
+- 📊 **Live-Ansicht** aller Seiten und Kacheln des Panels, quer wie am Panel, hochkant mit Kacheln in Originalgröße zum Scrollen, iPhone und iPad
 - 🔥 **Heizung, Victron-Übersicht, Wasserwaage** als ganze Seiten wie am Panel (Firmware ab 0.2.29)
 - 🔑 **Anmeldung merken:** das Zugangspasswort wird einmal abgefragt, danach automatisch
 - 💡 **Bildschirm anlassen** und **Vollbild** ohne Statusleiste – gut für ein festes iPad im Camper
 - ⚙️ **Einrichtung:** jederzeit mit **zwei Fingern eine Sekunde** auf den Bildschirm drücken
-- 🌐 **Von unterwegs** über die Tailscale-App (eingebautes Tailscale wie bei Android folgt)
+- 🌐 **Von unterwegs** mit eingebautem Tailscale wie bei Android – ohne Tailscale-App
 
 ## 📦 Loslegen
 
@@ -78,9 +78,8 @@ Zugriff aufs lokale Netzwerk erlauben und das Zugangspasswort eingeben.
 
 ## 🚧 Beta – Tester willkommen
 
-Diese App ist **die lokale Version**: Sie verbindet sich direkt mit dem Panel im WLAN (oder über die Tailscale-App).
-**Tailscale wird wie bei Android in die App eingebaut, sobald diese Version auf dem iPhone sauber läuft.** Gebaut wird
-sie auf GitHub ohne Fehler – auf einem echten iPhone ist sie aber noch kaum getestet. Rückmeldungen sind sehr
+Die App verbindet sich im WLAN direkt mit dem Panel, von unterwegs über das **eingebaute Tailscale** (wie bei
+Android, ab 0.2.30). Gebaut wird sie auf GitHub ohne Fehler – auf einem echten iPhone ist sie aber noch kaum getestet. Rückmeldungen sind sehr
 willkommen:
 
 - 💬 **[Discord](https://discord.gg/wvPvU5Mc6G)** – Hilfe auf Deutsch in `#hilfe`, Austausch, Beta-Tests

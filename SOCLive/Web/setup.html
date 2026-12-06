@@ -68,7 +68,7 @@ if (c.ts_known || c.has_key) $('tlo').style.display = '';
 $('tpick').onclick = () => A.tsPick();
 $('tkget').onclick = () => A.open('https://login.tailscale.com/admin/settings/keys');
 $('tlo').onclick = () => { A.tsLogout(); $('tlo').style.display = 'none'; $('tsk').style.display = 'none'; };
-if (c.version) $('v').textContent = 'S.O.C. Live ' + c.version + ' (iOS, Tailscale-Test, Beta)';
+if (c.version) $('v').textContent = 'S.O.C. Live ' + c.version + ' (iOS, Beta)';
 const go = () => {
   const h = $('h').value.trim();
   if (!h && !$('ts').checked) { $('h').focus(); return; }
