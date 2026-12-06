@@ -2,6 +2,13 @@
 
 *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.31 – 2026-12-06 *(Beta)*
+
+**Verbessert**
+- Ganze Seiten hochkant *(Beta)*: Victron-Übersicht (Reiter fest unten, Inhalt untereinander), Heizungsseite
+  (Funktionstasten unter den Werten) und die neue Wasserwaagen-Seite (Draufsicht und Libelle untereinander) füllen
+  die Breite, statt als kleines Querbild in der Mitte zu stehen. Die Wasserwaagen-Seite braucht Panel-Firmware 0.2.30.
+
 ## 0.2.30 – 2026-12-06 *(Beta)*
 
 **Neu**
@@ -11,8 +18,8 @@
   dazu `Soctun.xcframework.zip` für den Bau mit Xcode.
 - Live-Ansicht hochkant *(Beta)*: Statt das ganze Panel winzig zu verkleinern, stehen die Kacheln in Originalgröße
   untereinander (meist zwei nebeneinander) und lassen sich scrollen; die Seiten-Reiter bleiben oben. Quer bleibt
-  alles wie am Panel. Victron-Übersicht, Heizungsseite sowie runde und Raster-Displays werden weiter als Ganzes
-  gezeigt. Antippen und langes Drücken wie gewohnt; Wischen zum Scrollen schaltet nichts.
+  alles wie am Panel. Runde und Raster-Displays werden weiter als Ganzes gezeigt. Antippen und langes Drücken wie
+  gewohnt; Wischen zum Scrollen schaltet nichts.
 
 ## 0.2.29 – erste Version *(Beta)*
 
