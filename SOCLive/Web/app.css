@@ -1,0 +1,39 @@
+/* Gemeinsamer Stil der App-Seiten – Farben wie das Banner (dunkel, Orange und Blau) */
+:root{--bg:#070b12;--card:#111925;--fg:#eef3f8;--mut:#9aa5b1;--acc:#ff9a2e;--acc2:#3ea6ff;--line:#223042;--ok:#2ecc71;--bad:#ff5c5c}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding:20px 16px 32px;min-height:100vh;
+  background:radial-gradient(120% 60% at 0% 0%,rgba(255,140,30,.16),transparent 60%),
+             radial-gradient(120% 60% at 100% 100%,rgba(62,166,255,.16),transparent 60%),var(--bg)}
+main{max-width:520px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;margin:4px 0 20px}
+.brand img{width:52px;height:52px;border-radius:12px;box-shadow:0 0 18px rgba(255,140,30,.35)}
+.brand b{display:block;font-size:20px;letter-spacing:.3px}
+.brand span{color:var(--mut);font-size:13px}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:16px;margin:0 0 8px}
+p{color:var(--mut);margin:6px 0 14px}
+ul{color:var(--mut);padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.card{background:rgba(17,25,37,.92);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+label{display:block;margin:0 0 6px;font-weight:600}
+input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#060a10;color:var(--fg);font-size:17px}
+.sw{display:flex;align-items:center;gap:12px;margin:12px 0 0;font-weight:500}
+.sw input{width:22px;height:22px;accent-color:var(--acc)}
+button{width:100%;padding:14px;border:0;border-radius:12px;font-size:17px;font-weight:700;margin-top:10px;color:#1a0d00;
+  background:linear-gradient(90deg,#ffb347,#ff8a1f);box-shadow:0 0 16px rgba(255,140,30,.35)}
+button:disabled{opacity:.4;box-shadow:none}
+button.sec{background:transparent;color:var(--fg);border:1px solid var(--acc2);box-shadow:0 0 12px rgba(62,166,255,.2);font-weight:600}
+button.link{background:none;border:0;box-shadow:none;color:var(--acc2);font-weight:500;font-size:15px}
+small{color:var(--mut);display:block;margin-top:8px}
+.st{display:flex;align-items:center;gap:12px;background:rgba(17,25,37,.92);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+.dot{width:12px;height:12px;border-radius:50%;background:#f5a524;flex:none;box-shadow:0 0 10px currentColor}
+.ok .dot{background:var(--ok)}.bad .dot{background:var(--bad)}
+.dev{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(17,25,37,.92);border:1px solid var(--line);
+  border-radius:14px;padding:12px 14px;margin:8px 0;color:var(--fg);font-weight:500;box-shadow:none}
+.dev.panel{border-color:var(--acc)}
+.dev b{display:block}
+.dev small{margin:0}
+.dev .tag{margin-left:auto;font-size:12px;color:var(--acc);font-weight:700}
+pre{white-space:pre-wrap;font-size:12px;color:var(--mut);background:#060a10;border-radius:10px;padding:10px;max-height:40vh;overflow:auto;display:none}
+code{color:var(--fg)}

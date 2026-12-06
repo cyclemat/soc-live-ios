@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>S.O.C. Live</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+<div class="brand"><img src="logo.png" alt=""><div><b>S.O.C. Live</b><span>Simple Open Camper</span></div></div>
+<h1 data-t="t">Panel nicht erreichbar</h1>
+<p><span data-t="at">Adresse:</span> <code id="h"></code><br><span id="e"></span></p>
+<ul>
+  <li data-t="l1">Ist das iPhone im selben WLAN wie das Panel?</li>
+  <li data-t="l2">Von unterwegs: Tailscale-App eingeschaltet (VPN-Symbol oben)?</li>
+  <li data-t="l3">Ist die Weboberfläche am Panel an (Einstellungen → Netzwerk)?</li>
+  <li data-t="l4">Zugriff auf das lokale Netzwerk erlaubt? (iPhone-Einstellungen → Datenschutz &amp; Sicherheit → Lokales Netzwerk → S.O.C. Live)</li>
+</ul>
+<button id="r" data-t="retry">Erneut versuchen</button>
+<button id="s" class="sec" data-t="setup">Adresse ändern</button>
+</main>
+<script>
+const EN = !/^de/i.test(navigator.language || '');
+const T = {t: 'Panel not reachable', at: 'Address:', l1: 'Is the iPhone on the same Wi-Fi as the panel?',
+  l2: 'Away from home: is the Tailscale app on (VPN icon at the top)?', l3: 'Is the panel’s web interface on (Settings → Network)?',
+  l4: 'Local network access allowed? (iPhone Settings → Privacy & Security → Local Network → S.O.C. Live)',
+  retry: 'Try again', setup: 'Change address'};
+if (EN) { document.documentElement.lang = 'en'; document.querySelectorAll('[data-t]').forEach(e => { if (T[e.dataset.t]) e.textContent = T[e.dataset.t]; }); }
+let c = {};
+try { c = JSON.parse(window.SOCApp.config()); } catch (e) {}
+document.getElementById('h').textContent = c.host || '–';
+document.getElementById('e').textContent = c.error || '';
+document.getElementById('r').onclick = () => window.SOCApp.retry();
+document.getElementById('s').onclick = () => window.SOCApp.setup();
+</script>
+</body>
+</html>

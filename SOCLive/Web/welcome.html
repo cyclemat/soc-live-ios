@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>S.O.C. Live</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+<div class="brand"><img src="logo.png" alt=""><div><b>S.O.C. Live</b><span>Simple Open Camper</span></div></div>
+<h1 data-t="h1">Willkommen</h1>
+<p data-t="p1">Mit dieser App bedienst du dein Simple-Open-Camper-Panel vom iPhone aus – wie am Panel selbst: Licht, Pumpe, Heizung, Akku, Gas und alles, was du eingerichtet hast.</p>
+<div class="card">
+  <h2 data-t="dh">Bitte lesen</h2>
+  <ul>
+    <li data-t="d1">Simple Open Camper ist ein privates Projekt. Nutzung auf eigene Gefahr, ohne Gewähr. Diese iPhone-App ist eine Testversion (Beta).</li>
+    <li data-t="d2">Du schaltest damit echte Geräte in deinem Fahrzeug – auch aus der Ferne. Schalte nur, was aus der Ferne sicher ist (z. B. keine Heizung ohne Aufsicht, wenn das gefährlich sein kann).</li>
+    <li data-t="d3">Die App speichert Adresse und Passwort nur auf diesem iPhone (Passwort im Schlüsselbund). Keine Werbung, keine Auswertung.</li>
+  </ul>
+  <label class="sw"><input type="checkbox" id="ok"><span data-t="acc">Gelesen und einverstanden</span></label>
+</div>
+<div class="card">
+  <h2 data-t="ch">Verbindung</h2>
+  <ul>
+    <li data-t="c1">Im WLAN des Panels oder im selben Netz (Campingplatz, zu Hause): einfach die Adresse des Panels eintragen.</li>
+    <li data-t="c2">Von unterwegs: die kostenlose Tailscale-App auf dem iPhone installieren und mit demselben Konto anmelden wie das Panel. Dann die 100.x-Adresse oder den Namen des Panels im Tailnet eintragen.</li>
+  </ul>
+  <button id="tsapp" class="sec" data-t="tsapp">Tailscale im App Store</button>
+</div>
+<button id="next" disabled data-t="next">Weiter</button>
+</main>
+<script>
+const EN = !/^de/i.test(navigator.language || '');
+const T = {
+  h1: 'Welcome', p1: 'With this app you operate your Simple Open Camper panel from your iPhone – just like on the panel: lights, pump, heating, battery, gas and everything you set up.',
+  dh: 'Please read', d1: 'Simple Open Camper is a private project. Use at your own risk, without warranty. This iPhone app is a test version (beta).',
+  d2: 'You switch real devices in your vehicle – also remotely. Only switch what is safe remotely (e.g. no heating without supervision if that could be dangerous).',
+  d3: 'The app stores address and password only on this iPhone (password in the keychain). No ads, no tracking.',
+  acc: 'Read and accepted', ch: 'Connection',
+  c1: 'On the panel’s Wi-Fi or in the same network (campsite, home): just enter the panel’s address.',
+  c2: 'Away from home: install the free Tailscale app on the iPhone and sign in with the same account as the panel. Then enter the panel’s 100.x address or tailnet name.',
+  tsapp: 'Tailscale in the App Store', next: 'Continue'
+};
+if (EN) { document.documentElement.lang = 'en'; document.querySelectorAll('[data-t]').forEach(e => { if (T[e.dataset.t]) e.textContent = T[e.dataset.t]; }); }
+const A = window.SOCApp, $ = id => document.getElementById(id);
+$('ok').onchange = () => { $('next').disabled = !$('ok').checked; };
+$('next').onclick = () => A.start();
+$('tsapp').onclick = () => A.open('https://apps.apple.com/app/tailscale/id1470499037');
+</script>
+</body>
+</html>

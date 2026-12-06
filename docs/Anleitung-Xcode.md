@@ -1,0 +1,100 @@
+# S.O.C. Live aufs iPhone bringen – Schritt für Schritt (ohne Vorwissen)
+
+Diese Anleitung bringt die App **S.O.C. Live** mit **Xcode** auf dein eigenes iPhone oder iPad. Du brauchst dafür
+**kein** kostenpflichtiges Apple-Entwicklerkonto – eine normale Apple-ID reicht.
+
+> **Beta:** Die iPhone-App ist neu und noch kaum an echten Geräten getestet. Rückmeldungen bitte als Issue bei
+> [simple-open-camper](https://github.com/cyclemat/simple-open-camper/issues) (Fehlermeldung von Xcode oder
+> Bildschirmfoto dazu).
+
+## Was du brauchst
+
+- Einen **Mac** mit aktuellem macOS (das Xcode aus dem App Store braucht meist ein aktuelles macOS; Xcode 16 läuft ab macOS 14 „Sonoma“).
+- **Xcode 16 oder neuer** – kostenlos im Mac App Store (groß, rund 10 GB; der Download dauert).
+- Dein **iPhone/iPad** ab iOS 16 und ein **USB-Kabel** (beim ersten Mal nötig).
+- Eine **Apple-ID** (die, mit der du auch im App Store einkaufst).
+
+## 1. Code herunterladen
+
+- Auf der GitHub-Seite dieses Projekts oben auf **„Code“ → „Download ZIP“** klicken.
+- Die ZIP-Datei im Finder doppelklicken – es entsteht ein Ordner `soc-live-ios-main`.
+- (Wer Git kennt: `git clone https://github.com/cyclemat/soc-live-ios.git`)
+
+## 2. Projekt öffnen
+
+- Im Ordner die Datei **`SOCLive.xcodeproj`** doppelklicken. Xcode öffnet sich.
+- Fragt Xcode, ob du dem Projekt vertraust: **„Trust and Open“**.
+- Links siehst du den Ordner `SOCLive` mit den Dateien der App.
+
+## 3. Apple-ID in Xcode eintragen (einmalig)
+
+- Oben im Menü **Xcode → Settings…** (bzw. „Einstellungen…“) → Reiter **Accounts**.
+- Unten links auf **„+“** → **Apple ID** → mit deiner Apple-ID anmelden.
+- Fenster schließen.
+
+## 4. Signieren einstellen
+
+- Links ganz oben auf das blaue Projektsymbol **SOCLive** klicken.
+- In der Mitte unter **TARGETS** auf **SOCLive**, dann oben den Reiter **„Signing & Capabilities“**.
+- **„Automatically manage signing“** muss angehakt sein.
+- Bei **Team** deinen Namen mit **„(Personal Team)“** auswählen.
+- Bei **Bundle Identifier** steht `de.simpleopencamper.live`. **Hänge etwas Eigenes an**, z. B.
+  `de.simpleopencamper.live.maik` – jede Kennung darf es bei Apple nur einmal geben. Erscheint eine rote Meldung
+  „Failed to register bundle identifier“, ist die Kennung schon vergeben: einfach eine andere Endung nehmen.
+
+## 5. iPhone vorbereiten
+
+1. iPhone per Kabel an den Mac anschließen und entsperren. Fragt es **„Diesem Computer vertrauen?“** → **Vertrauen**
+   und Code eingeben.
+2. **Entwicklermodus** einschalten (ab iOS 16 nötig): iPhone-**Einstellungen → Datenschutz & Sicherheit →
+   Entwicklermodus** → an → iPhone startet neu → nach dem Neustart „Einschalten“ bestätigen.
+   Erscheint der Punkt nicht, erst Schritt 6 einmal versuchen – danach taucht er auf.
+
+## 6. App aufs iPhone bringen
+
+- Oben in der Mitte von Xcode steht das Ziel (z. B. „Any iOS Device“ oder ein Simulator). Draufklicken und **dein
+  iPhone** auswählen.
+- Links oben auf den **▶-Knopf** (Run) klicken. Xcode baut die App (beim ersten Mal 1–2 Minuten) und spielt sie auf.
+- Beim ersten Mal kommt am iPhone **„Nicht vertrauenswürdiger Entwickler“**: iPhone-**Einstellungen → Allgemein →
+  VPN und Geräteverwaltung** → deine Apple-ID antippen → **Vertrauen**. Dann in Xcode noch einmal **▶**.
+- Die App **S.O.C. Live** mit dem Wohnwagen-Symbol liegt jetzt auf dem Home-Bildschirm.
+
+## 7. Erster Start
+
+1. „Gelesen und einverstanden“ antippen → **Weiter**.
+2. **Adresse des Panels** eintragen (steht am Panel unter Einstellungen → Netzwerk, im Panel-WLAN `192.168.4.1`) →
+   **Verbinden**.
+3. iOS fragt **„S.O.C. Live möchte Geräte im lokalen Netzwerk finden“** → **Erlauben** (sonst erreicht die App das
+   Panel nicht).
+4. Das **Zugangspasswort** des Panels eingeben – die App merkt es sich.
+5. **Zurück zur Einrichtung:** mit **zwei Fingern eine Sekunde** auf den Bildschirm drücken.
+
+**Von unterwegs:** die kostenlose App **Tailscale** aus dem App Store installieren und mit demselben Konto anmelden
+wie das Panel (Wiki-Seite „Tailscale“). Dann in S.O.C. Live als Adresse die 100.x-Adresse oder den Namen des Panels
+im Tailnet eintragen. Tailscale muss dabei eingeschaltet sein (VPN-Symbol oben).
+
+## Gut zu wissen
+
+- **7 Tage:** Mit kostenloser Apple-ID läuft die App 7 Tage, danach startet sie nicht mehr. Dann einfach iPhone
+  anschließen und in Xcode wieder **▶** drücken – Einstellungen und Passwort bleiben erhalten.
+- Ohne Bezahlkonto gehen höchstens **3 eigene Apps** gleichzeitig auf ein Gerät.
+- Mit einem **Apple-Entwicklerkonto (99 € im Jahr)** läuft die App ein Jahr und kann über **TestFlight** an andere
+  verteilt werden – ohne Mac beim Empfänger.
+- **Neue Version:** neuen Code herunterladen (Schritt 1), öffnen, Team und Bundle Identifier wie in Schritt 4
+  einstellen, **▶**.
+
+## Wenn etwas nicht klappt
+
+| Meldung / Problem | Lösung |
+|---|---|
+| „Failed to register bundle identifier“ | Bundle Identifier in Schritt 4 ändern (andere Endung). |
+| „Signing for SOCLive requires a development team“ | Team in Schritt 4 auswählen. |
+| „Developer Mode disabled“ | Entwicklermodus einschalten (Schritt 5.2). |
+| „Untrusted Developer“ / App startet nicht | Einstellungen → Allgemein → VPN und Geräteverwaltung → Vertrauen. |
+| Projekt lässt sich nicht öffnen („future Xcode project file format“) | Xcode zu alt – auf Version 16 oder neuer aktualisieren. |
+| „Panel nicht erreichbar“ | Gleiches WLAN? Lokales Netzwerk erlaubt (iPhone-Einstellungen → Datenschutz & Sicherheit → Lokales Netzwerk)? Unterwegs: Tailscale an? |
+| iPhone erscheint nicht in der Liste | Kabel prüfen, iPhone entsperren, „Vertrauen“ bestätigen; Xcode → Window → Devices and Simulators. |
+
+**Fehlersuche für Fortgeschrittene:** Am Mac in Safari unter **Einstellungen → Erweitert** „Funktionen für
+Webentwickler anzeigen“ einschalten. Bei laufender App: Safari → **Entwickler → [dein iPhone] → Seite** – zeigt die
+Konsole der Live-Ansicht (Fehlermeldungen bitte ins Issue kopieren).
