@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white" alt="Swift 5">
   <img src="https://img.shields.io/badge/Xcode-16%2B-147EFB?logo=xcode&logoColor=white" alt="Xcode 16+">
   <img src="https://img.shields.io/badge/Cloud-keine-brightgreen" alt="Ohne Cloud">
-  <img src="https://img.shields.io/badge/Lizenz-PolyForm%20Noncommercial-blue" alt="Lizenz PolyForm Noncommercial">
+  <img src="https://img.shields.io/badge/Lizenz-keine%20eigene%20Ver%C3%B6ffentlichung-red" alt="Lizenz: keine eigene Veröffentlichung">
   <img src="https://img.shields.io/badge/Status-Beta%20%2F%20Testing-yellow" alt="Status">
 </p>
 
@@ -104,13 +104,21 @@ Kein Druck, keine Werbung, keine Bezahlschranke – einfach Open Source mit Leid
 
 ## 📜 Lizenz
 
-**[PolyForm Noncommercial 1.0.0](LICENSE)** – Copyright © 2026 cyclemat.
+**[Eigene Lizenz](LICENSE)** – Copyright © 2026 cyclemat. Der Quellcode ist offen einsehbar, aber **keine
+Open-Source-Software**.
 
-- ✅ **Erlaubt:** die App für sich selbst bauen, auf eigene Geräte aufspielen, testen und verändern – ohne
-  kommerziellen Zweck.
-- ❌ **Nicht erlaubt ohne gesonderte Lizenz:** die App verkaufen, sie unter eigenem Namen im App Store, über TestFlight
-  oder auf anderen Wegen veröffentlichen, sie in kommerzielle Produkte oder Dienstleistungen einbauen.
-  **Kommerzielle Lizenzen vergibt nur der Urheber** – bei Interesse bitte ein Issue eröffnen.
+- ✅ **Erlaubt (nicht-kommerziell):** den Code lesen, die App für dich selbst bauen bzw. die offizielle `.ipa` mit
+  deiner Apple-ID auf deine eigenen Geräte aufspielen, für dich verändern, Fehler und Verbesserungen hier als Issue
+  oder Pull Request beitragen.
+- ❌ **Nicht erlaubt:** die App oder eine abgewandelte Fassung **selbst veröffentlichen** – egal ob kostenlos oder
+  gegen Geld, unter eigenem oder fremdem Namen (App Store, TestFlight, alternative Marktplätze, AltStore-Quellen,
+  Download-Seiten, Foren, Cloud-Links, Messenger-Gruppen) –, gebaute oder signierte IPAs weitergeben, die App
+  verkaufen oder kommerziell nutzen, die Namen „S.O.C.“ / „S.O.C. Live“ und das Logo für eigene Apps verwenden.
+- 🔗 Verlinken auf die offizielle App ist ausdrücklich erwünscht.
+- Weitergehende Rechte vergibt nur der Urheber – bei Interesse bitte ein Issue eröffnen.
+
+Fremde Bestandteile: Tailscale (`tailscale.com`) und `golang.org/x/mobile` stehen unter BSD-3-Clause, weitere
+Go-Bibliotheken unter ihren eigenen Lizenzen (siehe [`soctun/go.mod`](soctun/go.mod)).
 
 ---
 

@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white" alt="Swift 5">
   <img src="https://img.shields.io/badge/Xcode-16%2B-147EFB?logo=xcode&logoColor=white" alt="Xcode 16+">
   <img src="https://img.shields.io/badge/Cloud-none-brightgreen" alt="No cloud">
-  <img src="https://img.shields.io/badge/Licence-PolyForm%20Noncommercial-blue" alt="Licence PolyForm Noncommercial">
+  <img src="https://img.shields.io/badge/Licence-no%20self--publishing-red" alt="Licence: no self-publishing">
   <img src="https://img.shields.io/badge/Status-Beta%20%2F%20Testing-yellow" alt="Status">
 </p>
 
@@ -104,13 +104,21 @@ No pressure, no ads, no paywalls – just open source and passion ❤
 
 ## 📜 Licence
 
-**[PolyForm Noncommercial 1.0.0](LICENSE)** – Copyright © 2026 cyclemat.
+**[Custom licence](LICENSE)** – Copyright © 2026 cyclemat. The source code is publicly viewable but **not open-source
+software**.
 
-- ✅ **Allowed:** building the app for yourself, installing it on your own devices, testing and modifying it – without
-  a commercial purpose.
-- ❌ **Not allowed without a separate licence:** selling the app, publishing it in the App Store, via TestFlight or
-  other channels under your own name, using it in commercial products or services. **Commercial licences are granted
-  by the copyright holder only** – please open an issue if you are interested.
+- ✅ **Permitted (non-commercial):** reading the code, building the app for yourself or installing the official `.ipa`
+  on your own devices with your Apple ID, modifying it for yourself, contributing fixes and improvements here as an
+  issue or pull request.
+- ❌ **Not permitted:** **publishing the app** or a modified version **yourself** – free or paid, under your own name
+  or anyone else's (App Store, TestFlight, alternative marketplaces, AltStore sources, download sites, forums, cloud
+  links, messenger groups) –, passing on built or signed IPAs, selling the app or using it commercially, using the
+  names "S.O.C." / "S.O.C. Live" and the logo for your own apps.
+- 🔗 Linking to the official app is explicitly welcome.
+- Further rights are granted only by the author – please open an issue if you are interested.
+
+Third-party parts: Tailscale (`tailscale.com`) and `golang.org/x/mobile` are BSD-3-Clause, other Go libraries are
+under their own licences (see [`soctun/go.mod`](soctun/go.mod)).
 
 ---
 

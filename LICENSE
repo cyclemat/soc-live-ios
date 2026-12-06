@@ -1,83 +1,120 @@
-Required Notice: Copyright (c) 2026 cyclemat (https://github.com/cyclemat)
-Required Notice: S.O.C. Live fuer iOS (App zu Simple Open Camper) – Nutzung nur fuer nicht-kommerzielle Zwecke.
-Erlaubt: die App fuer sich selbst bauen, auf eigene Geraete aufspielen, testen und veraendern. Nicht erlaubt ohne
-gesonderte Lizenz des Urhebers: Verkauf der App, Veroeffentlichung im App Store, ueber TestFlight oder andere
-Verteilwege unter eigenem Namen, Einbau in kommerzielle Produkte oder Dienstleistungen.
-/ Non-commercial use only. Allowed: building the app for yourself, installing it on your own devices, testing and
-modifying it. Not allowed without a separate licence from the copyright holder: selling the app, publishing it in the
-App Store, via TestFlight or other distribution channels under your own name, using it in commercial products or
-services.
+S.O.C. Live für iPhone und iPad (iOS) – Lizenz / Licence
+Copyright (c) 2026 cyclemat (https://github.com/cyclemat). Alle Rechte vorbehalten, soweit unten nicht ausdrücklich
+erlaubt. / All rights reserved except as expressly permitted below.
 
-# PolyForm Noncommercial License 1.0.0
+Der Quellcode ist öffentlich einsehbar. Er ist KEINE Open-Source-Software im Sinne der OSI.
+The source code is publicly viewable. It is NOT open-source software in the OSI sense.
 
-<https://polyformproject.org/licenses/noncommercial/1.0.0>
+====================================================================================================================
+DEUTSCH (maßgebliche Fassung)
+====================================================================================================================
 
-## Acceptance
+1. Geltungsbereich
+   Diese Lizenz gilt für alle Dateien dieses Repositorys, die vom Urheber (cyclemat) stammen – Quellcode,
+   Oberflächen, Texte, Bilder, Symbole und Bauskripte („die Software“). Fremde Bestandteile siehe Punkt 6.
 
-In order to get any license under these terms, you must agree to them as both strict obligations and conditions to all your licenses.
+2. Erlaubt – nur ohne kommerziellen Zweck
+   a) den Quellcode lesen, prüfen und daraus lernen;
+   b) die App für sich selbst bauen und auf eigenen Geräten bzw. Geräten des eigenen Haushalts installieren;
+   c) die Software für diesen eigenen Gebrauch verändern;
+   d) Fehlerberichte, Vorschläge und Änderungen an das Original-Repository
+      (https://github.com/cyclemat/soc-live-ios) zurückgeben, z. B. als Issue oder Pull Request;
+   e) das Repository auf GitHub forken, soweit die GitHub-Nutzungsbedingungen das vorsehen – ausschließlich, um
+      Änderungen nach Buchstabe d beizutragen, und nur mit dieser Lizenz unverändert.
 
-## Copyright License
+3. Nicht erlaubt – ohne vorherige schriftliche Erlaubnis des Urhebers
+   a) die App oder eine davon abgeleitete App selbst zu veröffentlichen oder zu verteilen – verändert oder
+      unverändert, kostenlos oder gegen Geld, unter eigenem oder fremdem Namen. Das gilt insbesondere für
+      den App Store, TestFlight, alternative App-Marktplätze, AltStore- und andere Sideloading-Quellen,
+      Download-Seiten, Foren, Cloud-Links, Messenger-Gruppen und vorinstallierte Geräte;
+   b) gebaute oder signierte App-Dateien (IPA oder Ähnliches) an Dritte weiterzugeben. Erlaubt ist, auf die
+      offiziellen Downloads des Urhebers zu verlinken;
+   c) jede kommerzielle Nutzung: Verkauf, Vermietung, Einbau in kommerzielle Produkte oder Dienstleistungen,
+      gewerbliche Installation, Werbung oder Bezahlfunktionen in der App;
+   d) die Namen „Simple Open Camper“, „S.O.C.“ und „S.O.C. Live“, das Logo und die Symbole für eigene Apps oder
+      Angebote zu verwenden;
+   e) Urheber- und Lizenzhinweise zu entfernen oder zu verändern.
 
-The licensor grants you a copyright license for the software to do everything you might do with the software that would otherwise infringe the licensor's copyright in it for any permitted purpose.  However, you may only distribute the software according to [Distribution License](#distribution-license) and make changes or new works based on the software according to [Changes and New Works License](#changes-and-new-works-license).
+4. Offizielle Versionen
+   Offizielle Versionen der App veröffentlicht ausschließlich der Urheber, derzeit über
+   https://github.com/cyclemat/soc-live-ios/releases und später gegebenenfalls in
+   App-Stores.
 
-## Distribution License
+5. Beiträge
+   Wer Änderungen beiträgt (Buchstabe 2d), räumt dem Urheber das einfache, zeitlich und räumlich unbeschränkte
+   Recht ein, sie in der Software zu nutzen, zu verändern und unter dieser oder einer anderen Lizenz zu
+   veröffentlichen.
 
-The licensor grants you an additional copyright license to distribute copies of the software.  Your license to distribute covers distributing the software with changes and new works permitted by [Changes and New Works License](#changes-and-new-works-license).
+6. Fremde Bestandteile
+   Der Tailscale-Teil (Ordner soctun/) nutzt Bibliotheken anderer Urheber, unter anderem tailscale.com
+   (BSD-3-Clause) und golang.org/x/mobile (BSD-3-Clause), siehe soctun/go.mod. Für sie gelten ausschließlich ihre
+   eigenen Lizenzen; diese Lizenz schränkt sie nicht ein.
 
-## Notices
+7. Keine Gewährleistung, Haftung
+   Die Software wird ohne Gewährleistung bereitgestellt, so wie sie ist. Die Haftung des Urhebers ist auf Vorsatz
+   und grobe Fahrlässigkeit beschränkt, soweit das Gesetz das zulässt. Die Nutzung, besonders das Schalten von
+   Heizung und Verbrauchern aus der Ferne, geschieht auf eigene Gefahr.
 
-You must ensure that anyone who gets a copy of any part of the software from you also gets a copy of these terms or the URL for them above, as well as copies of any plain-text lines beginning with `Required Notice:` that the licensor provided with the software.  For example:
+8. Erlöschen
+   Wer gegen diese Lizenz verstößt, verliert alle Rechte daraus automatisch.
 
-> Required Notice: Copyright Yoyodyne, Inc. (http://example.com)
+9. Sonstiges
+   Es gilt deutsches Recht. Ist eine Bestimmung unwirksam, bleiben die übrigen wirksam. Bei Abweichungen zwischen
+   der deutschen und der englischen Fassung gilt die deutsche. Weitergehende Rechte, etwa für eine Veröffentlichung
+   oder kommerzielle Nutzung, vergibt nur der Urheber – bitte über ein Issue im Repository anfragen.
 
-## Changes and New Works License
+====================================================================================================================
+ENGLISH (translation)
+====================================================================================================================
 
-The licensor grants you an additional copyright license to make changes and new works based on the software for any permitted purpose.
+1. Scope
+   This licence applies to all files in this repository created by the author (cyclemat) – source code, user
+   interface, texts, images, icons and build scripts ("the Software"). Third-party parts see section 6.
 
-## Patent License
+2. Permitted – only for non-commercial purposes
+   a) reading, reviewing and learning from the source code;
+   b) building the app for yourself and installing it on your own devices or devices of your own household;
+   c) modifying the Software for this personal use;
+   d) contributing bug reports, suggestions and changes back to the original repository
+      (https://github.com/cyclemat/soc-live-ios), e.g. as an issue or pull request;
+   e) forking the repository on GitHub as far as the GitHub Terms of Service provide for it – solely to contribute
+      changes under item d, and only with this licence unchanged.
 
-The licensor grants you a patent license for the software that covers patent claims the licensor can license, or becomes able to license, that you would infringe by using the software.
+3. Not permitted – without prior written permission from the author
+   a) publishing or distributing the app or an app derived from it yourself – modified or unmodified, free of
+      charge or paid, under your own name or anyone else's. This applies in particular to the App Store, TestFlight,
+      alternative app marketplaces, AltStore and other sideloading sources, download sites, forums, cloud links,
+      messenger groups and pre-installed devices;
+   b) passing on built or signed app files (IPA or similar) to third parties. Linking to the author's official
+      downloads is permitted;
+   c) any commercial use: selling, renting, using it in commercial products or services, commercial installation,
+      advertising or paid features in the app;
+   d) using the names "Simple Open Camper", "S.O.C." and "S.O.C. Live", the logo and the icons for your own apps or
+      offerings;
+   e) removing or altering copyright and licence notices.
 
-## Noncommercial Purposes
+4. Official versions
+   Official versions of the app are published exclusively by the author, currently via
+   https://github.com/cyclemat/soc-live-ios/releases and possibly later in app stores.
 
-Any noncommercial purpose is a permitted purpose.
+5. Contributions
+   By contributing changes (item 2d) you grant the author the non-exclusive right, unlimited in time and territory,
+   to use and modify them in the Software and to publish them under this or any other licence.
 
-## Personal Uses
+6. Third-party parts
+   The Tailscale part (folder soctun/) uses libraries by other authors, including tailscale.com (BSD-3-Clause) and
+   golang.org/x/mobile (BSD-3-Clause), see soctun/go.mod. They are governed solely by their own licences; this
+   licence does not restrict them.
 
-Personal use for research, experiment, and testing for the benefit of public knowledge, personal study, private entertainment, hobby projects, amateur pursuits, or religious observance, without any anticipated commercial application, is use for a permitted purpose.
+7. No warranty, liability
+   The Software is provided as is, without warranty. The author's liability is limited to intent and gross
+   negligence as far as permitted by law. Use – especially switching heating and loads remotely – is at your own
+   risk.
 
-## Noncommercial Organizations
+8. Termination
+   Anyone who violates this licence automatically loses all rights under it.
 
-Use by any charitable organization, educational institution, public research organization, public safety or health organization, environmental protection organization, or government institution is use for a permitted purpose regardless of the source of funding or obligations resulting from the funding.
-
-## Fair Use
-
-You may have "fair use" rights for the software under the law. These terms do not limit them.
-
-## No Other Rights
-
-These terms do not allow you to sublicense or transfer any of your licenses to anyone else, or prevent the licensor from granting licenses to anyone else.  These terms do not imply any other licenses.
-
-## Patent Defense
-
-If you make any written claim that the software infringes or contributes to infringement of any patent, your patent license for the software granted under these terms ends immediately. If your company makes such a claim, your patent license ends immediately for work on behalf of your company.
-
-## Violations
-
-The first time you are notified in writing that you have violated any of these terms, or done anything with the software not covered by your licenses, your licenses can nonetheless continue if you come into full compliance with these terms, and take practical steps to correct past violations, within 32 days of receiving notice.  Otherwise, all your licenses end immediately.
-
-## No Liability
-
-***As far as the law allows, the software comes as is, without any warranty or condition, and the licensor will not be liable to you for any damages arising out of these terms or the use or nature of the software, under any kind of legal claim.***
-
-## Definitions
-
-The **licensor** is the individual or entity offering these terms, and the **software** is the software the licensor makes available under these terms.
-
-**You** refers to the individual or entity agreeing to these terms.
-
-**Your company** is any legal entity, sole proprietorship, or other kind of organization that you work for, plus all organizations that have control over, are under the control of, or are under common control with that organization.  **Control** means ownership of substantially all the assets of an entity, or the power to direct its management and policies by vote, contract, or otherwise.  Control can be direct or indirect.
-
-**Your licenses** are all the licenses granted to you for the software under these terms.
-
-**Use** means anything you do with the software requiring one of your licenses.
+9. Miscellaneous
+   German law applies. If a provision is invalid, the remaining provisions stay in effect. In case of differences
+   between the German and the English version, the German version prevails. Further rights, e.g. for publishing or
+   commercial use, are granted only by the author – please ask via an issue in the repository.
