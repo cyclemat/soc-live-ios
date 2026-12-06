@@ -31,6 +31,9 @@ developer account – a normal Apple ID is enough.
 - On this project's GitHub page click **"Code" → "Download ZIP"** at the top.
 - Double-click the ZIP file in Finder – you get a folder `soc-live-ios-main`.
 - (If you know Git: `git clone https://github.com/cyclemat/soc-live-ios.git`)
+- **Tailscale test version** (branch `tailscale`): also download **`Soctun.xcframework.zip`** from the "Tailscale test"
+  pre-release under **Releases** and unzip it into a folder **`Frameworks`** in the project folder (you then have
+  `Frameworks/Soctun.xcframework`). That is the Tailscale component – this version doesn't build without it.
 
 ## 2. Open the project
 

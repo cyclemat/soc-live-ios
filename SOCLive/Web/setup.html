@@ -17,14 +17,26 @@
   <ul>
     <li data-t="ex1">im Panel-WLAN: 192.168.4.1</li>
     <li data-t="ex2">im Camp- oder Heimnetz: die IP aus Einstellungen → Netzwerk am Panel</li>
-    <li data-t="ex3">von unterwegs (Tailscale-App an): die 100.x-Adresse oder den Namen des Panels im Tailnet</li>
+    <li data-t="ex3">von unterwegs: unten „Über Tailscale“ einschalten, dann die 100.x-Adresse oder den Namen des Panels</li>
   </ul>
   <label class="sw"><input type="checkbox" id="k"><span data-t="keep">Bildschirm anlassen</span></label>
   <label class="sw"><input type="checkbox" id="f"><span data-t="full">Vollbild (ohne Statusleiste)</span></label>
 </div>
+<div class="card">
+  <label class="sw" style="margin:0"><input type="checkbox" id="ts"><span data-t="ts">Über Tailscale verbinden (von unterwegs)</span></label>
+  <small data-t="tsnote">Die App bringt Tailscale selbst mit – die Tailscale-App wird nicht gebraucht. Als Adresse oben dann die 100.x-Adresse oder den Namen des Panels im Tailnet eintragen – oder unten suchen lassen. Beim ersten Verbinden öffnet sich die Tailscale-Anmeldung in Safari.</small>
+  <div id="tsx" style="display:none;margin-top:12px">
+    <label for="tk" data-t="key">Auth-Key (optional, statt Anmeldung in Safari)</label>
+    <input id="tk" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="tskey-auth-…">
+    <small id="tsk" data-t="keyset" style="display:none">Ein Auth-Key ist gespeichert.</small>
+    <button id="tpick" data-t="pick">Panel im Tailnet suchen</button>
+    <button id="tkget" class="sec" data-t="keyget">Auth-Key bei Tailscale erstellen</button>
+    <small data-t="keyhow">Öffnet die Tailscale-Verwaltung in Safari: „Generate auth key“, den Schlüssel kopieren und oben einfügen. Ohne Key geht es auch – dann meldest du dich beim Verbinden in Safari an.</small>
+    <button id="tlo" class="sec" data-t="logout" style="display:none">Von Tailscale abmelden</button>
+  </div>
+</div>
 <button id="go" data-t="go">Verbinden</button>
 <button id="fp" class="sec" data-t="forget" style="display:none">Gespeichertes Passwort löschen</button>
-<button id="tsapp" class="link" data-t="tsapp">Tailscale-App im App Store</button>
 <small data-t="pwnote">Das Zugangspasswort fragt das Panel beim ersten Verbinden ab – die App merkt es sich. Zurück zu dieser Seite: mit zwei Fingern eine Sekunde auf den Bildschirm drücken.</small>
 <small id="v"></small>
 </main>
@@ -33,9 +45,11 @@ const EN = !/^de/i.test(navigator.language || '');
 const T = {
   t: 'Connect panel', intro: 'The app shows the live view of your Simple Open Camper panel – just like on the panel: tap to switch, long press opens the controls.',
   addr: 'Panel address', ex1: 'in the panel Wi-Fi: 192.168.4.1', ex2: 'in the camp or home network: the IP from Settings → Network on the panel',
-  ex3: 'away from home (Tailscale app on): the panel’s 100.x address or tailnet name',
+  ex3: 'away from home: enable “Connect via Tailscale” below, then use the panel’s 100.x address or name',
   keep: 'Keep screen on', full: 'Full screen (no status bar)', go: 'Connect', forget: 'Delete saved password',
-  tsapp: 'Tailscale app in the App Store',
+  ts: 'Connect via Tailscale (away from home)', tsnote: 'The app brings Tailscale along – the Tailscale app is not needed. Enter the panel’s 100.x address or tailnet name above – or let it search below. On the first connection the Tailscale sign-in opens in Safari.',
+  key: 'Auth key (optional, instead of signing in via Safari)', keyget: 'Create auth key at Tailscale', pick: 'Search panel in the tailnet',
+  keyhow: 'Opens the Tailscale admin console in Safari: “Generate auth key”, copy the key and paste it above. Works without a key too – then you sign in via Safari when connecting.', keyset: 'An auth key is saved.', logout: 'Sign out of Tailscale',
   pwnote: 'The panel asks for its access password on the first connection – the app remembers it. Back to this page: press the screen with two fingers for one second.'
 };
 if (EN) { document.documentElement.lang = 'en'; document.querySelectorAll('[data-t]').forEach(e => { if (T[e.dataset.t]) e.textContent = T[e.dataset.t]; }); }
@@ -46,16 +60,23 @@ $('h').value = c.host || '';
 $('k').checked = c.keep_on !== false;
 $('f').checked = !!c.fullscreen;
 if (c.has_pw) $('fp').style.display = '';
-if (c.version) $('v').textContent = 'S.O.C. Live ' + c.version + ' (iOS, Beta)';
+$('ts').checked = !!c.ts;
+const tsUi = () => { $('tsx').style.display = $('ts').checked ? '' : 'none'; };
+$('ts').onchange = tsUi; tsUi();
+if (c.has_key) $('tsk').style.display = '';
+if (c.ts_known || c.has_key) $('tlo').style.display = '';
+$('tpick').onclick = () => A.tsPick();
+$('tkget').onclick = () => A.open('https://login.tailscale.com/admin/settings/keys');
+$('tlo').onclick = () => { A.tsLogout(); $('tlo').style.display = 'none'; $('tsk').style.display = 'none'; };
+if (c.version) $('v').textContent = 'S.O.C. Live ' + c.version + ' (iOS, Tailscale-Test, Beta)';
 const go = () => {
   const h = $('h').value.trim();
-  if (!h) { $('h').focus(); return; }
-  A.save(h, $('k').checked, $('f').checked);
+  if (!h && !$('ts').checked) { $('h').focus(); return; }
+  A.save(h, $('k').checked, $('f').checked, $('ts').checked, $('tk').value.trim());
 };
 $('go').onclick = go;
 $('h').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
 $('fp').onclick = () => { A.forgetPassword(); $('fp').style.display = 'none'; };
-$('tsapp').onclick = () => A.open('https://apps.apple.com/app/tailscale/id1470499037');
 </script>
 </body>
 </html>

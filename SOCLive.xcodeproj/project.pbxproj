@@ -6,7 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		50C000000000000000000071 /* Soctun.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 50C000000000000000000070 /* Soctun.xcframework */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
+		50C000000000000000000070 /* Soctun.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = Soctun.xcframework; sourceTree = "<group>"; };
 		50C000000000000000000001 /* SOCLive.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SOCLive.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -36,6 +41,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				50C000000000000000000071 /* Soctun.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -46,8 +52,17 @@
 			isa = PBXGroup;
 			children = (
 				50C000000000000000000002 /* SOCLive */,
+				50C000000000000000000072 /* Frameworks */,
 				50C000000000000000000004 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		50C000000000000000000072 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				50C000000000000000000070 /* Soctun.xcframework */,
+			);
+			path = Frameworks;
 			sourceTree = "<group>";
 		};
 		50C000000000000000000004 /* Products */ = {
@@ -198,6 +213,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.2.29;
+				OTHER_LDFLAGS = "-lresolv";
 				PRODUCT_BUNDLE_IDENTIFIER = de.simpleopencamper.live;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
@@ -225,6 +241,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.2.29;
+				OTHER_LDFLAGS = "-lresolv";
 				PRODUCT_BUNDLE_IDENTIFIER = de.simpleopencamper.live;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;

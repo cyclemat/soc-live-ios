@@ -2,6 +2,15 @@
 
 *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## Tailscale-Test (Zweig `tailscale`) *(Beta)*
+
+**Neu**
+- Tailscale in der App eingebaut wie bei Android (soctun, Go/tsnet per gomobile): Anmeldung in Safari oder per
+  Auth-Key, Panel im Tailnet suchen und wählen – ohne Tailscale-App, ohne VPN. Nach mehr als einer Minute im
+  Hintergrund verbindet die App beim Zurückkommen neu.
+- App-Datei heißt `SOCLive-Tailscale-Test-….ipa` (Vorab-Version „Tailscale-Test“), dazu `Soctun.xcframework.zip` für
+  den Bau mit Xcode.
+
 ## 0.2.29 – erste Version *(Beta)*
 
 **Neu**

@@ -31,6 +31,9 @@ Diese Anleitung bringt die App **S.O.C. Live** mit **Xcode** auf dein eigenes iP
 - Auf der GitHub-Seite dieses Projekts oben auf **„Code“ → „Download ZIP“** klicken.
 - Die ZIP-Datei im Finder doppelklicken – es entsteht ein Ordner `soc-live-ios-main`.
 - (Wer Git kennt: `git clone https://github.com/cyclemat/soc-live-ios.git`)
+- **Tailscale-Test-Version** (Zweig `tailscale`): zusätzlich aus der Vorab-Version „Tailscale-Test“ unter **Releases**
+  die Datei **`Soctun.xcframework.zip`** laden und im Projektordner in einen Ordner **`Frameworks`** entpacken
+  (danach liegt dort `Frameworks/Soctun.xcframework`). Das ist der Tailscale-Baustein – ohne ihn baut diese Version nicht.
 
 ## 2. Projekt öffnen
 

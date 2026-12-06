@@ -31,6 +31,7 @@ let c = {};
 try { c = JSON.parse(window.SOCApp.config()); } catch (e) {}
 document.getElementById('h').textContent = c.host || '–';
 document.getElementById('e').textContent = c.error || '';
+if (c.ts) document.querySelectorAll('li')[1].textContent = EN ? 'Via Tailscale: is the panel online in the tailnet?' : 'Über Tailscale: ist das Panel im Tailnet online?';
 document.getElementById('r').onclick = () => window.SOCApp.retry();
 document.getElementById('s').onclick = () => window.SOCApp.setup();
 </script>

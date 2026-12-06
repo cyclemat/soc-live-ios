@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>S.O.C. Live – Tailscale</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+<div class="brand"><img src="logo.png" alt=""><div><b>S.O.C. Live</b><span>Tailscale</span></div></div>
+<h1 id="h"></h1>
+<div class="st" id="box"><div class="dot"></div><div><b id="msg"></b><br><small id="det"></small></div></div>
+
+<!-- Anmelden -->
+<div id="vLogin" hidden>
+  <button id="login" data-t="login">Mit Tailscale anmelden</button>
+  <button id="signup" class="sec" data-t="signup">Tailscale-Konto erstellen</button>
+  <small data-t="ln">Die Anmeldung öffnet sich in Safari. Danach zurück in die App – sie verbindet sich von selbst.</small>
+</div>
+
+<!-- Panel waehlen -->
+<div id="vFind" hidden>
+  <div id="list"></div>
+  <button id="again" class="sec" data-t="again">Erneut suchen</button>
+  <small data-t="fn">Kein Panel dabei? Am Panel im Editor unter Einstellungen → Netzwerk → Tailscale einschalten und mit demselben Konto anmelden.</small>
+</div>
+
+<button id="retry" class="sec" hidden data-t="retry">Neu verbinden</button>
+<button id="setup" class="link" data-t="setup">Einstellungen</button>
+<button id="lg" class="link" data-t="log">Protokoll anzeigen</button>
+<pre id="log"></pre>
+</main>
+<script>
+const EN = !/^de/i.test(navigator.language || '');
+const T = EN ? {
+  login: 'Sign in with Tailscale', signup: 'Create Tailscale account', ln: 'Sign-in opens in Safari. Then come back to the app – it connects by itself.',
+  again: 'Search again', fn: 'No panel listed? On the panel enable Tailscale in the editor under Settings → Network → Tailscale and sign in with the same account.',
+  retry: 'Reconnect', setup: 'Settings', log: 'Show log',
+  hLogin: 'Sign in', hFind: 'Choose panel', hConn: 'Connecting',
+  start: 'Tailscale is starting …', need: 'Not signed in yet', needd: 'Tap “Sign in with Tailscale”.', wait: 'Waiting for the sign-in link …',
+  mach: 'Approval required', machd: 'Approve this device in the Tailscale admin console.',
+  run: 'Connected to the tailnet', searching: 'Searching panels in the tailnet …', none: 'No panel found', found1: 'panel found', foundN: 'panels found',
+  load: 'Loading the panel …', err: 'Error', panel: 'Panel', offline: 'offline', other: 'Other devices'
+} : {
+  hLogin: 'Anmelden', hFind: 'Panel wählen', hConn: 'Verbinden',
+  start: 'Tailscale startet …', need: 'Noch nicht angemeldet', needd: '„Mit Tailscale anmelden“ antippen.', wait: 'Warte auf den Anmelde-Link …',
+  mach: 'Freigabe nötig', machd: 'Dieses Gerät in der Tailscale-Verwaltung freigeben.',
+  run: 'Mit dem Tailnet verbunden', searching: 'Suche Panels im Tailnet …', none: 'Kein Panel gefunden', found1: 'Panel gefunden', foundN: 'Panels gefunden',
+  load: 'Panel wird geladen …', err: 'Fehler', panel: 'Panel', offline: 'offline', other: 'Andere Geräte'
+};
+if (EN) { document.documentElement.lang = 'en'; document.querySelectorAll('[data-t]').forEach(e => { if (T[e.dataset.t]) e.textContent = T[e.dataset.t]; }); }
+const A = window.SOCApp, $ = id => document.getElementById(id);
+let cfg = {};
+try { cfg = JSON.parse(A.config()); } catch (e) {}
+const pick = !!cfg.pick;
+let url = '', opened = false, done = false, finding = false, autoPicked = false;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const show = (cls, m, d) => { $('box').className = 'st ' + cls; $('msg').textContent = m; $('det').textContent = d || ''; };
+const view = v => { $('vLogin').hidden = v !== 'login'; $('vFind').hidden = v !== 'find'; };
+
+function renderFind(r) {
+  const devs = r.devices || [], panels = devs.filter(d => d.panel);
+  if (r.running) show('', T.searching);
+  else if (r.error) show('bad', T.err, r.error);
+  else if (!panels.length) show('bad', T.none, devs.length + ' / Tailnet');
+  else show('ok', panels.length + ' ' + (panels.length === 1 ? T.found1 : T.foundN));
+  const row = d => `<button class="dev${d.panel ? ' panel' : ''}" data-ip="${esc(d.ip)}" data-name="${esc(d.name)}">
+      <div><b>${esc(d.name || d.ip)}</b><small>${esc(d.ip)}${d.os ? ' · ' + esc(d.os) : ''}${d.online ? '' : ' · ' + T.offline}</small></div>
+      ${d.panel ? `<span class="tag">${T.panel}</span>` : ''}</button>`;
+  const others = devs.filter(d => !d.panel);
+  $('list').innerHTML = panels.map(row).join('') + (others.length && !r.running ? `<small style="margin:14px 0 4px">${T.other}</small>` + others.map(row).join('') : '');
+  // genau ein Panel und noch keins gewaehlt: gleich nehmen
+  if (!r.running && panels.length === 1 && !pick && !autoPicked) { autoPicked = true; choose(panels[0]); }
+}
+function choose(d) {
+  done = true;
+  show('ok', d.name || d.ip, T.load);
+  A.tsChoose(d.ip, d.name || '');
+}
+$('list').onclick = e => { const b = e.target.closest('.dev'); if (b) choose({ip: b.dataset.ip, name: b.dataset.name}); };
+
+async function tick() {
+  if (done) return;
+  let s = {};
+  try { s = JSON.parse(await A.call('tsStatus')); } catch (e) { s = {state: 'Error', error: String(e)}; }
+  if (done) return;
+  $('retry').hidden = true;
+  if (s.error && s.state !== 'Running') {
+    $('h').textContent = T.hConn; view('');
+    show('bad', T.err, s.error);
+    $('retry').hidden = false;
+  } else if (s.state === 'NeedsLogin') {
+    $('h').textContent = T.hLogin; view('login');
+    url = s.auth_url || '';
+    show('', T.need, url ? T.needd : T.wait);
+    $('login').disabled = !url;
+    $('login').textContent = url ? (EN ? 'Sign in with Tailscale' : 'Mit Tailscale anmelden') : (EN ? 'Waiting for sign-in link …' : 'Warte auf Anmelde-Link …');
+    if (url && !opened && await A.call('autoLogin')) { opened = true; A.open(url); }
+  } else if (s.state === 'NeedsMachineAuth') {
+    $('h').textContent = T.hLogin; view('');
+    show('', T.mach, T.machd);
+  } else if (s.state === 'Running') {
+    if (s.target && !pick) {               // Panel bekannt: verbinden
+      $('h').textContent = T.hConn; view('');
+      show('ok', T.run, (s.ip ? s.ip + ' · ' : '') + T.load);
+      done = true;
+      setTimeout(() => A.tsConnected(), 300);
+      return;
+    }
+    $('h').textContent = T.hFind; view('find');
+    if (!finding) { finding = true; A.tsFind(); }
+    try { renderFind(JSON.parse(await A.call('tsFindResult'))); } catch (e) {}
+  } else {
+    $('h').textContent = T.hConn; view('');
+    show('', T.start, s.state && s.state !== 'Starting' ? s.state : '');
+  }
+  if ($('log').style.display === 'block') $('log').textContent = (await A.call('tsLog')) || '–';
+  setTimeout(tick, 1000);
+}
+$('login').onclick = () => { if (url) A.open(url); };
+$('signup').onclick = () => A.open('https://login.tailscale.com/start');
+$('again').onclick = () => { autoPicked = true; A.tsFind(); };
+$('retry').onclick = () => A.tsRestart();
+$('setup').onclick = () => A.setup();
+$('lg').onclick = async () => { const l = $('log'); l.style.display = l.style.display === 'block' ? 'none' : 'block'; l.textContent = (await A.call('tsLog')) || '–'; };
+tick();
+</script>
+</body>
+</html>

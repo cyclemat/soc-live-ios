@@ -1,20 +1,33 @@
 // S.O.C. Live – die Live-Ansicht des Panels (http://<panel>/live) als App, wie die Android-App.
 //
-// - Erster Start: Begrüßung (Web/welcome.html), dann Einrichtung (Web/setup.html).
-// - Danach direkt http://<adresse>/live. Von unterwegs: Tailscale-App auf dem iPhone, Adresse = 100.x oder Name.
+// - Erster Start: Begrüßung (Web/welcome.html), dann Tailscale-Anmeldung oder Einrichtung (Web/setup.html).
+// - Direkt (WLAN): http://<adresse>/live.
+// - Über Tailscale (Schalter): eigener Tailscale-Knoten in der App (soctun, Go/tsnet, per gomobile) – keine
+//   Tailscale-App, kein VPN. Ein Weiterleiter auf 127.0.0.1:<port> reicht alles ans Panel im Tailnet weiter;
+//   Web/ts.html zeigt Anmeldung, Panel-Suche und Verbindungsstand. Nach mehr als einer Minute im Hintergrund wird
+//   beim Zurückkommen neu verbunden (iOS hält die App im Hintergrund an).
 // - Zurück zur Einrichtung: mit zwei Fingern eine Sekunde auf den Bildschirm drücken (oder Knopf auf der Fehlerseite).
 // - Anmeldung am Panel: der Editor fragt bei „Bitte anmelden“ zuerst window.SOCApp.password() (still), sonst zeigt er
-//   seinen Dialog und meldet das Passwort mit SOCApp.savePassword() zurück. Das Passwort bekommt nur die Seite vom
-//   eingestellten Panel.
+//   seinen Dialog und meldet das Passwort mit SOCApp.savePassword() zurück. Das Passwort bekommt nur die Panel-Seite.
 
 import UIKit
 import WebKit
+import Soctun
 
 final class WebViewController: UIViewController {
     static let background = UIColor(red: 7 / 255, green: 11 / 255, blue: 18 / 255, alpha: 1)
 
     private var web: WKWebView!
     private var lastError = ""
+
+    // Tailscale
+    private let tsQueue = DispatchQueue(label: "soctun")   // Start/Stopp/Abmelden nacheinander
+    private var tsPort = 0
+    private var tsStarting = false
+    private var tsError = ""
+    private var autoLogin = false        // Anmelde-Link einmal von selbst öffnen (nach „Mit Tailscale anmelden“)
+    private var pickMode = false         // ts.html: Panel-Liste zeigen, auch wenn schon eins gewählt ist
+    private var backgroundSince: Date?
 
     // In die Live-Ansicht: Kopfzeile weg (Panel füllt den Bildschirm), Passwort aus dem Anmeldedialog merken
     // (für ältere Firmware, die SOCApp.savePassword noch nicht selbst aufruft). Wie in der Android-App.
@@ -41,6 +54,7 @@ final class WebViewController: UIViewController {
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = .all
         cfg.userContentController.add(WeakHandler(self), name: "soc")
+        cfg.userContentController.addScriptMessageHandler(WeakReplyHandler(self), contentWorld: .page, name: "socr")
 
         web = WKWebView(frame: .zero, configuration: cfg)
         web.translatesAutoresizingMaskIntoConstraints = false
@@ -68,13 +82,25 @@ final class WebViewController: UIViewController {
         lp.delegate = self
         web.addGestureRecognizer(lp)
 
-        NotificationCenter.default.addObserver(self, selector: #selector(becameActive),
-                                               name: UIApplication.didBecomeActiveNotification, object: nil)
+        let nc = NotificationCenter.default
+        nc.addObserver(self, selector: #selector(becameActive), name: UIApplication.didBecomeActiveNotification, object: nil)
+        nc.addObserver(self, selector: #selector(enteredBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
+        nc.addObserver(self, selector: #selector(willEnterForeground), name: UIApplication.willEnterForegroundNotification, object: nil)
         applyWindow()
         if Prefs.accepted { openPanel() } else { loadAsset("welcome") }
     }
 
     @objc private func becameActive() { applyWindow() }
+
+    @objc private func enteredBackground() { backgroundSince = Date() }
+
+    // iOS hält die App im Hintergrund an – danach ist die Tailscale-Verbindung meist weg: neu verbinden
+    @objc private func willEnterForeground() {
+        defer { backgroundSince = nil }
+        guard Prefs.useTs, tsPort != 0, let t = backgroundSince, Date().timeIntervalSince(t) > 60 else { return }
+        tsStop()
+        openPanel()
+    }
 
     @objc private func twoFingerPress(_ g: UILongPressGestureRecognizer) {
         if g.state == .began { showSetup() }
@@ -88,13 +114,28 @@ final class WebViewController: UIViewController {
 
     // MARK: - Laden
 
-    private func openPanel() {
-        let h = Prefs.host
-        if h.isEmpty { showSetup() } else { loadPanel(h) }
+    /// Adresse, unter der die WebView das Panel sieht (direkt bzw. über den Weiterleiter)
+    private var viewHost: String {
+        Prefs.useTs ? (tsPort != 0 ? "127.0.0.1:\(tsPort)" : "") : Prefs.host
     }
 
-    private func loadPanel(_ host: String) {
-        guard let url = URL(string: "http://\(host)/live") else { showSetup(); return }
+    private func openPanel() {
+        if Prefs.useTs {
+            tsStart()
+            loadAsset("ts")   // Anmeldung, Panel-Suche, dann das Panel
+        } else if Prefs.host.isEmpty {
+            showSetup()
+        } else {
+            loadPanel(Prefs.host)
+        }
+    }
+
+    private func loadViaTs() {
+        if tsPort != 0 { loadPanel("127.0.0.1:\(tsPort)") }
+    }
+
+    private func loadPanel(_ hostPort: String) {
+        guard let url = URL(string: "http://\(hostPort)/live") else { showSetup(); return }
         installScripts(panel: true)
         web.load(URLRequest(url: url))
     }
@@ -110,13 +151,14 @@ final class WebViewController: UIViewController {
 
     /// window.SOCApp für die nächste Seite. Eigene Seiten bekommen die Einstellungen, die Panel-Seite das Passwort –
     /// und nur die (Prüfung der Adresse im Skript und noch einmal hier beim Empfang).
+    /// SOCApp.call(fn, …) liefert ein Promise (für Abfragen wie den Tailscale-Stand), alles andere ist „abschicken“.
     private func installScripts(panel: Bool) {
         let ucc = web.configuration.userContentController
         ucc.removeAllUserScripts()
         let pw = panel ? Prefs.password : ""
         let js = """
         (function(){
-          var host = \(jsString(Prefs.host.lowercased())), pw = \(jsString(pw)), cfg = \(configJSON());
+          var host = \(jsString(viewHost.lowercased())), pw = \(jsString(pw)), cfg = \(configJSON());
           var asset = location.protocol === 'file:';
           var panel = location.protocol === 'http:' && host !== '' &&
             (location.host.toLowerCase() === host || location.host.toLowerCase() + ':80' === host);
@@ -126,12 +168,22 @@ final class WebViewController: UIViewController {
             password: function () { return panel ? pw : ''; },
             savePassword: function (p) { if (panel && p) post('savePassword', [String(p)]); },
             config: function () { return asset ? JSON.stringify(cfg) : '{}'; },
-            save: function (h, keep, full) { post('save', [String(h || ''), !!keep, !!full]); },
+            call: function (fn) {
+              var a = Array.prototype.slice.call(arguments, 1);
+              return window.webkit.messageHandlers.socr.postMessage({fn: fn, a: a});
+            },
+            save: function (h, keep, full, ts, key) { post('save', [String(h || ''), !!keep, !!full, !!ts, String(key || '')]); },
             forgetPassword: function () { post('forgetPassword'); },
             retry: function () { post('retry'); },
             setup: function () { post('setup'); },
-            start: function () { post('start'); },
-            open: function (u) { post('open', [String(u || '')]); }
+            start: function (mode) { post('start', [String(mode || '')]); },
+            open: function (u) { post('open', [String(u || '')]); },
+            tsFind: function () { post('tsFind'); },
+            tsChoose: function (ip, name) { post('tsChoose', [String(ip || ''), String(name || '')]); },
+            tsPick: function () { post('tsPick'); },
+            tsConnected: function () { post('tsConnected'); },
+            tsLogout: function () { post('tsLogout'); },
+            tsRestart: function () { post('tsRestart'); }
           };
         })();
         """
@@ -144,12 +196,18 @@ final class WebViewController: UIViewController {
     private func configJSON() -> String {
         let o: [String: Any] = [
             "host": Prefs.host,
+            "host_name": Prefs.hostName,
             "keep_on": Prefs.keepOn,
             "fullscreen": Prefs.fullscreen,
             "has_pw": !Prefs.password.isEmpty,
+            "ts": Prefs.useTs,
+            "has_key": !Prefs.tsKey.isEmpty,
+            "ts_known": FileManager.default.fileExists(atPath: (tsDir() as NSString).appendingPathComponent("tailscaled.state")),
+            "pick": pickMode,
             "error": lastError,
             "version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
         ]
+        pickMode = false
         guard let d = try? JSONSerialization.data(withJSONObject: o), let s = String(data: d, encoding: .utf8) else { return "{}" }
         return s.replacingOccurrences(of: "</", with: "<\\/")
     }
@@ -171,7 +229,7 @@ final class WebViewController: UIViewController {
 
     private func isPanel(_ u: URL) -> Bool {
         guard u.scheme == "http" else { return false }
-        var want = Prefs.host.lowercased()
+        var want = viewHost.lowercased()
         if want.hasSuffix(":80") { want = String(want.dropLast(3)) }
         return !want.isEmpty && hostPort(u) == want
     }
@@ -180,47 +238,162 @@ final class WebViewController: UIViewController {
         guard let s = u.scheme?.lowercased(), ["http", "https", "mailto", "tel"].contains(s) else { return }
         UIApplication.shared.open(u)
     }
+
+    // MARK: - Tailscale (soctun)
+
+    private func tsDir() -> String {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let d = base.appendingPathComponent("tailscale", isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d.path
+    }
+
+    private func tsStart() {
+        SoctunSetTarget(Prefs.host)
+        if tsPort != 0 || tsStarting { return }
+        tsStarting = true
+        tsError = ""
+        let key = Prefs.tsKey, dir = tsDir()
+        tsQueue.async {
+            var port = 0
+            var err: NSError?
+            let ok = SoctunStart(dir, "soc-live-ios", key, "", &port, &err)
+            DispatchQueue.main.async {
+                self.tsStarting = false
+                if ok && port != 0 { self.tsPort = port }
+                else { self.tsError = err?.localizedDescription ?? "Tailscale startet nicht" }
+            }
+        }
+    }
+
+    private func tsStop() {
+        guard tsPort != 0 else { return }
+        tsPort = 0
+        tsQueue.async { SoctunStop() }
+    }
+
+    /// Stand für ts.html (blockiert bis zu 3 s – deshalb nicht im Haupt-Thread)
+    private func tsStatusJSON(port: Int, starting: Bool, error: String, target: String) -> String {
+        var o: [String: Any] = ["state": "Starting"]
+        if port != 0, let d = SoctunStatus().data(using: .utf8),
+           let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] { o = j }
+        if !error.isEmpty { o["error"] = error }
+        o["starting"] = starting
+        o["target"] = target
+        guard let d = try? JSONSerialization.data(withJSONObject: o), let s = String(data: d, encoding: .utf8) else {
+            return "{\"state\":\"Error\"}"
+        }
+        return s
+    }
 }
 
 // MARK: - Brücke (window.SOCApp -> App)
 
-extension WebViewController: WKScriptMessageHandler {
+extension WebViewController: WKScriptMessageHandler, WKScriptMessageHandlerWithReply {
+    private func origin(_ message: WKScriptMessage) -> (asset: Bool, panel: Bool) {
+        let o = message.frameInfo.securityOrigin
+        var panel = false
+        if o.protocol == "http", let u = URL(string: "http://\(o.host)\(o.port > 0 ? ":\(o.port)" : "")/") {
+            panel = isPanel(u)
+        }
+        return (o.protocol == "file", panel)
+    }
+
+    // Abschicken (ohne Antwort)
     func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame,
               let body = message.body as? [String: Any],
               let fn = body["fn"] as? String else { return }
         let a = body["a"] as? [Any] ?? []
-        let origin = message.frameInfo.securityOrigin
-        let fromAsset = origin.protocol == "file"
-        var fromPanel = false
-        if origin.protocol == "http", let u = URL(string: "http://\(origin.host)\(origin.port > 0 ? ":\(origin.port)" : "")/") {
-            fromPanel = isPanel(u)
-        }
+        let (fromAsset, fromPanel) = origin(message)
+        func str(_ i: Int) -> String { i < a.count ? (a[i] as? String ?? "") : "" }
+        func bool(_ i: Int, _ def: Bool) -> Bool { i < a.count ? (a[i] as? Bool ?? def) : def }
 
+        if fn == "savePassword" {
+            if fromPanel, !str(0).isEmpty { Prefs.password = str(0) }
+            return
+        }
+        guard fromAsset else { return }
         switch fn {
-        case "savePassword":
-            if fromPanel, let pw = a.first as? String, !pw.isEmpty { Prefs.password = pw }
-        case "save" where fromAsset:
-            let h = Prefs.cleanHost(a.first as? String ?? "")
+        case "save":
+            let h = Prefs.cleanHost(str(0))
             if h.lowercased() != Prefs.host.lowercased() { Prefs.password = "" }   // anderes Panel: altes Passwort weg
             Prefs.host = h
-            Prefs.keepOn = a.count > 1 ? (a[1] as? Bool ?? true) : true
-            Prefs.fullscreen = a.count > 2 ? (a[2] as? Bool ?? false) : false
+            Prefs.keepOn = bool(1, true)
+            Prefs.fullscreen = bool(2, false)
+            Prefs.useTs = bool(3, false)
+            let key = str(4).trimmingCharacters(in: .whitespacesAndNewlines)
+            if !key.isEmpty { Prefs.tsKey = key }
+            if !Prefs.useTs { tsStop() }
             applyWindow()
             openPanel()
-        case "forgetPassword" where fromAsset:
+        case "forgetPassword":
             Prefs.password = ""
-        case "retry" where fromAsset:
+        case "retry":
             openPanel()
-        case "setup" where fromAsset:
+        case "setup":
             showSetup()
-        case "start" where fromAsset:
+        case "start":   // Begrüßung: "ts" = über Tailscale, "wlan" = Adresse von Hand
             Prefs.accepted = true
-            showSetup()
-        case "open" where fromAsset:
-            if let s = a.first as? String, s.hasPrefix("https://"), let u = URL(string: s) { openExternal(u) }
+            Prefs.useTs = str(0) == "ts"
+            autoLogin = Prefs.useTs
+            if Prefs.useTs { openPanel() } else { showSetup() }
+        case "open":
+            if str(0).hasPrefix("https://"), let u = URL(string: str(0)) { openExternal(u) }
+        case "tsFind":
+            if tsPort != 0 { SoctunStartFind() }
+        case "tsChoose":
+            let h = Prefs.cleanHost(str(0))
+            guard !h.isEmpty else { return }
+            if h.lowercased() != Prefs.host.lowercased() { Prefs.password = "" }
+            Prefs.host = h
+            Prefs.hostName = str(1)
+            Prefs.useTs = true
+            SoctunSetTarget(h)
+            loadViaTs()
+        case "tsPick":
+            Prefs.useTs = true
+            tsStart()
+            pickMode = true
+            loadAsset("ts")
+        case "tsConnected":
+            loadViaTs()
+        case "tsLogout":
+            Prefs.tsKey = ""
+            tsPort = 0
+            let dir = tsDir()
+            tsQueue.async { SoctunLogout(dir) }
+        case "tsRestart":
+            tsStop()
+            openPanel()
         default:
             break
+        }
+    }
+
+    // Abfragen mit Antwort (SOCApp.call liefert ein Promise) – nur für die eigenen Seiten
+    func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard message.frameInfo.isMainFrame, origin(message).asset,
+              let body = message.body as? [String: Any],
+              let fn = body["fn"] as? String else { replyHandler(nil, "nicht erlaubt"); return }
+        let port = tsPort, starting = tsStarting, error = tsError, target = Prefs.host
+        switch fn {
+        case "tsStatus":
+            DispatchQueue.global(qos: .userInitiated).async {
+                let s = self.tsStatusJSON(port: port, starting: starting, error: error, target: target)
+                DispatchQueue.main.async { replyHandler(s, nil) }
+            }
+        case "tsLog":
+            replyHandler(SoctunLog(), nil)
+        case "tsFindResult":
+            replyHandler(port != 0 ? SoctunFindResult() : "{\"running\":true}", nil)
+        case "autoLogin":
+            let a = autoLogin
+            autoLogin = false
+            replyHandler(a, nil)
+        default:
+            replyHandler(nil, "unbekannt")
         }
     }
 }
@@ -239,7 +412,7 @@ extension WebViewController: WKNavigationDelegate {
             decisionHandler(.allow)
             return
         }
-        // Alles andere (Wiki, GitHub, Tailscale …) im Browser öffnen
+        // Alles andere (Wiki, GitHub, Tailscale-Anmeldung …) im Browser öffnen
         openExternal(u)
         decisionHandler(.cancel)
     }
@@ -310,11 +483,21 @@ private enum L {
     static var cancel: String { de ? "Abbrechen" : "Cancel" }
 }
 
-/// WKUserContentController hält seine Empfänger fest – über diesen Umweg ohne Kreis
+/// WKUserContentController hält seine Empfänger fest – über diese Umwege ohne Kreis
 private final class WeakHandler: NSObject, WKScriptMessageHandler {
     weak var target: WKScriptMessageHandler?
     init(_ t: WKScriptMessageHandler) { target = t }
     func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
         target?.userContentController(ucc, didReceive: message)
+    }
+}
+
+private final class WeakReplyHandler: NSObject, WKScriptMessageHandlerWithReply {
+    weak var target: WKScriptMessageHandlerWithReply?
+    init(_ t: WKScriptMessageHandlerWithReply) { target = t }
+    func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        if let t = target { t.userContentController(ucc, didReceive: message, replyHandler: replyHandler) }
+        else { replyHandler(nil, "weg") }
     }
 }

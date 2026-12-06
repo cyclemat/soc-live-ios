@@ -9,44 +9,54 @@
 <body>
 <main>
 <div class="brand"><img src="logo.png" alt=""><div><b>S.O.C. Live</b><span>Simple Open Camper</span></div></div>
-<h1 data-t="h1">Willkommen</h1>
-<p data-t="p1">Mit dieser App bedienst du dein Simple-Open-Camper-Panel vom iPhone aus – wie am Panel selbst: Licht, Pumpe, Heizung, Akku, Gas und alles, was du eingerichtet hast.</p>
-<div class="card">
-  <h2 data-t="dh">Bitte lesen</h2>
-  <ul>
-    <li data-t="d1">Simple Open Camper ist ein privates Projekt. Nutzung auf eigene Gefahr, ohne Gewähr. Diese iPhone-App ist eine Testversion (Beta).</li>
-    <li data-t="d2">Du schaltest damit echte Geräte in deinem Fahrzeug – auch aus der Ferne. Schalte nur, was aus der Ferne sicher ist (z. B. keine Heizung ohne Aufsicht, wenn das gefährlich sein kann).</li>
-    <li data-t="d3">Die App speichert Adresse und Passwort nur auf diesem iPhone (Passwort im Schlüsselbund). Keine Werbung, keine Auswertung.</li>
-  </ul>
-  <label class="sw"><input type="checkbox" id="ok"><span data-t="acc">Gelesen und einverstanden</span></label>
-</div>
-<div class="card">
-  <h2 data-t="ch">Verbindung</h2>
-  <ul>
-    <li data-t="c1">Im WLAN des Panels oder im selben Netz (Campingplatz, zu Hause): einfach die Adresse des Panels eintragen.</li>
-    <li data-t="c2">Von unterwegs: die kostenlose Tailscale-App auf dem iPhone installieren und mit demselben Konto anmelden wie das Panel. Dann die 100.x-Adresse oder den Namen des Panels im Tailnet eintragen.</li>
-  </ul>
-  <button id="tsapp" class="sec" data-t="tsapp">Tailscale im App Store</button>
-</div>
-<button id="next" disabled data-t="next">Weiter</button>
+
+<section id="s1">
+  <h1 data-t="h1">Willkommen</h1>
+  <p data-t="p1">Mit dieser App bedienst du dein Simple-Open-Camper-Panel vom iPhone aus – wie am Panel selbst: Licht, Pumpe, Heizung, Akku, Gas und alles, was du eingerichtet hast.</p>
+  <div class="card">
+    <h2 data-t="dh">Bitte lesen</h2>
+    <ul>
+      <li data-t="d1">Simple Open Camper ist ein privates Projekt. Nutzung auf eigene Gefahr, ohne Gewähr. Diese iPhone-App ist eine Testversion (Tailscale-Test, Beta).</li>
+      <li data-t="d2">Du schaltest damit echte Geräte in deinem Fahrzeug – auch aus der Ferne. Schalte nur, was aus der Ferne sicher ist (z. B. keine Heizung ohne Aufsicht, wenn das gefährlich sein kann).</li>
+      <li data-t="d3">Die App speichert Adresse, Passwort und Tailscale-Schlüssel nur auf diesem iPhone (im Schlüsselbund). Keine Werbung, keine Auswertung.</li>
+      <li data-t="d4">Für den Zugriff von unterwegs nutzt die App Tailscale (Dienst der Tailscale Inc.). Die App ist kein Produkt von Tailscale. Es gelten deren Bedingungen.</li>
+    </ul>
+    <label class="sw"><input type="checkbox" id="ok"><span data-t="acc">Gelesen und einverstanden</span></label>
+  </div>
+  <button id="next" disabled data-t="next">Weiter</button>
+</section>
+
+<section id="s2" hidden>
+  <h1 data-t="h2">Verbindung</h1>
+  <p data-t="p2">Die App bringt Tailscale selbst mit: dein iPhone und dein Panel kommen in dein eigenes, verschlüsseltes Netz (Tailnet) – zu Hause, auf dem Campingplatz und unterwegs über Mobilfunk. Die Tailscale-App brauchst du dafür nicht.</p>
+  <p data-t="p3">Am Panel muss Tailscale eingeschaltet sein (Editor → Einstellungen → Netzwerk → Tailscale) – mit demselben Tailscale-Konto.</p>
+  <button id="login" data-t="login">Mit Tailscale anmelden</button>
+  <button id="signup" class="sec" data-t="signup">Tailscale-Konto erstellen</button>
+  <small data-t="sn">Kostenlos für private Nutzung. Danach hier „Mit Tailscale anmelden“.</small>
+  <button id="wlan" class="link" data-t="wlan">Ohne Tailscale – nur im WLAN des Panels</button>
+</section>
 </main>
 <script>
 const EN = !/^de/i.test(navigator.language || '');
 const T = {
   h1: 'Welcome', p1: 'With this app you operate your Simple Open Camper panel from your iPhone – just like on the panel: lights, pump, heating, battery, gas and everything you set up.',
-  dh: 'Please read', d1: 'Simple Open Camper is a private project. Use at your own risk, without warranty. This iPhone app is a test version (beta).',
+  dh: 'Please read', d1: 'Simple Open Camper is a private project. Use at your own risk, without warranty. This iPhone app is a test version (Tailscale test, beta).',
   d2: 'You switch real devices in your vehicle – also remotely. Only switch what is safe remotely (e.g. no heating without supervision if that could be dangerous).',
-  d3: 'The app stores address and password only on this iPhone (password in the keychain). No ads, no tracking.',
-  acc: 'Read and accepted', ch: 'Connection',
-  c1: 'On the panel’s Wi-Fi or in the same network (campsite, home): just enter the panel’s address.',
-  c2: 'Away from home: install the free Tailscale app on the iPhone and sign in with the same account as the panel. Then enter the panel’s 100.x address or tailnet name.',
-  tsapp: 'Tailscale in the App Store', next: 'Continue'
+  d3: 'The app stores address, password and Tailscale key only on this iPhone (in the keychain). No ads, no tracking.',
+  d4: 'For remote access the app uses Tailscale (a service of Tailscale Inc.). The app is not a Tailscale product; their terms apply.',
+  acc: 'Read and accepted', next: 'Continue', h2: 'Connection',
+  p2: 'The app brings Tailscale along: your iPhone and your panel join your own encrypted network (tailnet) – at home, at the campsite and on the road over mobile data. You don’t need the Tailscale app.',
+  p3: 'Tailscale must be enabled on the panel (Editor → Settings → Network → Tailscale) – with the same Tailscale account.',
+  login: 'Sign in with Tailscale', signup: 'Create Tailscale account', sn: 'Free for personal use. Afterwards tap “Sign in with Tailscale” here.',
+  wlan: 'Without Tailscale – only on the panel’s Wi-Fi'
 };
 if (EN) { document.documentElement.lang = 'en'; document.querySelectorAll('[data-t]').forEach(e => { if (T[e.dataset.t]) e.textContent = T[e.dataset.t]; }); }
 const A = window.SOCApp, $ = id => document.getElementById(id);
 $('ok').onchange = () => { $('next').disabled = !$('ok').checked; };
-$('next').onclick = () => A.start();
-$('tsapp').onclick = () => A.open('https://apps.apple.com/app/tailscale/id1470499037');
+$('next').onclick = () => { $('s1').hidden = true; $('s2').hidden = false; scrollTo(0, 0); };
+$('login').onclick = () => A.start('ts');
+$('signup').onclick = () => A.open('https://login.tailscale.com/start');
+$('wlan').onclick = () => A.start('wlan');
 </script>
 </body>
 </html>
