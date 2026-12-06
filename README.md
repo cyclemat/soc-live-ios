@@ -13,7 +13,9 @@ iPhone – wie die Android-App „S.O.C. Live“: Kacheln wie am Panel, antippen
 - Zurück zur Einrichtung: mit **zwei Fingern eine Sekunde** auf den Bildschirm drücken.
 - Adresse und Einstellungen bleiben auf dem iPhone, das Passwort im Schlüsselbund. Keine Werbung, keine Auswertung.
 
-**Stand:** Beta – geschrieben, aber noch nicht auf einem echten iPhone getestet. Rückmeldungen bitte als Issue bei
+**Stand:** Beta, **lokale Version** – verbindet sich direkt mit dem Panel im WLAN (oder über die Tailscale-App).
+Tailscale wird wie bei der Android-App in die App eingebaut, sobald diese Version auf dem iPhone sauber läuft.
+Geschrieben, aber noch nicht auf einem echten iPhone getestet. Rückmeldungen bitte als Issue bei
 [simple-open-camper](https://github.com/cyclemat/simple-open-camper/issues).
 
 ---
@@ -31,7 +33,9 @@ like the Android app "S.O.C. Live": tiles as on the panel, tap to switch, long p
 - Back to setup: press the screen with **two fingers for one second**.
 - Address and settings stay on the iPhone, the password in the keychain. No ads, no tracking.
 
-**Status:** beta – written, but not yet tested on a real iPhone. Please report back as an issue at
+**Status:** beta, **local version** – connects directly to the panel on the Wi-Fi (or via the Tailscale app).
+Tailscale will be built into the app like in the Android app once this version runs properly on the iPhone.
+Written, but not yet tested on a real iPhone. Please report back as an issue at
 [simple-open-camper](https://github.com/cyclemat/simple-open-camper/issues).
 
 ---

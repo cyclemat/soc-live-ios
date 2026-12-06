@@ -12,5 +12,6 @@
   eingestellten Panels bekommt es.
 - Zurück zur Einrichtung: zwei Finger eine Sekunde drücken.
 - Fremde Links (Wiki, GitHub) öffnen in Safari; Bestätigungsfragen der Live-Ansicht als iOS-Dialog.
-- Von unterwegs über die Tailscale-App (eingebautes Tailscale wie bei Android folgt vielleicht später).
+- Lokale Version: direkt im WLAN, von unterwegs über die Tailscale-App. Eingebautes Tailscale wie bei Android
+  folgt, sobald diese Version auf dem iPhone läuft.
 - Anleitung für Xcode ohne Vorwissen (DE/EN).
