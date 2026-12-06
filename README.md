@@ -1,5 +1,7 @@
 # S.O.C. Live für iPhone und iPad *(Beta)*
 
+<p align="center"><img src="assets/banner.jpg" alt="Simple Open Camper – S.O.C. Live" width="100%"></p>
+
 🇩🇪 **Deutsch** · [🇬🇧 English below](#english)
 
 Die Live-Ansicht deines [Simple-Open-Camper](https://github.com/cyclemat/simple-open-camper)-Panels als App auf dem
