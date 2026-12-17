@@ -37,6 +37,12 @@ enum Prefs {
         set { d.set(newValue, forKey: "fullscreen") }
     }
 
+    /// GPS erneuern: Standort beim Öffnen der Live-Ansicht still ans Panel schicken
+    static var gpsAuto: Bool {
+        get { d.bool(forKey: "gps_auto") }
+        set { d.set(newValue, forKey: "gps_auto") }
+    }
+
     /// Begrüßungsseite schon gesehen
     static var accepted: Bool {
         get { d.bool(forKey: "accepted") }

@@ -35,6 +35,12 @@
     <button id="tlo" class="sec" data-t="logout" style="display:none">Von Tailscale abmelden</button>
   </div>
 </div>
+<div class="card">
+  <label data-t="gps">Standort fürs Panel</label>
+  <button id="gu" class="sec" data-t="gpsup">GPS erneuern</button>
+  <label class="sw"><input type="checkbox" id="ga"><span data-t="gpsauto">Beim Öffnen der App automatisch schicken</span></label>
+  <small data-t="gpsnote">Schickt den Standort des iPhones ans Panel – für Wetter, Uhrzeit und Regeln, wenn kein GPS-Modul im Fahrzeug ist (Panel ab Firmware 0.2.50). Nur solange die App offen ist, nie im Hintergrund.</small>
+</div>
 <button id="go" data-t="go">Verbinden</button>
 <button id="fp" class="sec" data-t="forget" style="display:none">Gespeichertes Passwort löschen</button>
 <small data-t="pwnote">Das Zugangspasswort fragt das Panel beim ersten Verbinden ab – die App merkt es sich. Zurück zu dieser Seite: mit zwei Fingern eine Sekunde auf den Bildschirm drücken.</small>
@@ -50,6 +56,8 @@ const T = {
   ts: 'Connect via Tailscale (away from home)', tsnote: 'The app brings Tailscale along – the Tailscale app is not needed. Enter the panel’s 100.x address or tailnet name above – or let it search below. On the first connection the Tailscale sign-in opens in Safari.',
   key: 'Auth key (optional, instead of signing in via Safari)', keyget: 'Create auth key at Tailscale', pick: 'Search panel in the tailnet',
   keyhow: 'Opens the Tailscale admin console in Safari: “Generate auth key”, copy the key and paste it above. Works without a key too – then you sign in via Safari when connecting.', keyset: 'An auth key is saved.', logout: 'Sign out of Tailscale',
+  gps: 'Location for the panel', gpsup: 'Update GPS', gpsauto: 'Send automatically when the app opens',
+  gpsnote: 'Sends the iPhone’s location to the panel – for weather, time and rules when there is no GPS module in the vehicle (panel firmware 0.2.50 or later). Only while the app is open, never in the background.',
   pwnote: 'The panel asks for its access password on the first connection – the app remembers it. Back to this page: press the screen with two fingers for one second.'
 };
 if (EN) { document.documentElement.lang = 'en'; document.querySelectorAll('[data-t]').forEach(e => { if (T[e.dataset.t]) e.textContent = T[e.dataset.t]; }); }
@@ -76,6 +84,9 @@ const go = () => {
 };
 $('go').onclick = go;
 $('h').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+$('ga').checked = !!c.gps_auto;
+$('ga').onchange = () => A.gpsAuto($('ga').checked);
+$('gu').onclick = () => A.gpsUpdate();
 $('fp').onclick = () => { A.forgetPassword(); $('fp').style.display = 'none'; };
 </script>
 </body>

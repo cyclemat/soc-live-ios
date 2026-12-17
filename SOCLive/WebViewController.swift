@@ -9,9 +9,13 @@
 // - Zurück zur Einrichtung: mit zwei Fingern eine Sekunde auf den Bildschirm drücken (oder Knopf auf der Fehlerseite).
 // - Anmeldung am Panel: der Editor fragt bei „Bitte anmelden“ zuerst window.SOCApp.password() (still), sonst zeigt er
 //   seinen Dialog und meldet das Passwort mit SOCApp.savePassword() zurück. Das Passwort bekommt nur die Panel-Seite.
+// - GPS erneuern (Panel ab 0.2.50, GPS-Quelle „Handy“): Knopf auf der Einrichtung schickt den Standort des iPhones
+//   einmal ans Panel (POST /api/gps {"phone":{…}}); eingeschaltet auch still beim Öffnen der Live-Ansicht (höchstens
+//   alle 5 min). Nur „Beim Verwenden der App“, nie im Hintergrund.
 
 import UIKit
 import WebKit
+import CoreLocation
 import Soctun
 
 final class WebViewController: UIViewController {
@@ -28,6 +32,12 @@ final class WebViewController: UIViewController {
     private var autoLogin = false        // Anmelde-Link einmal von selbst öffnen (nach „Mit Tailscale anmelden“)
     private var pickMode = false         // ts.html: Panel-Liste zeigen, auch wenn schon eins gewählt ist
     private var backgroundSince: Date?
+
+    // GPS erneuern
+    private let phoneLoc = PhoneLocation()
+    private var gpsLast = Date.distantPast
+    private var gpsBusy = false
+    private weak var noteVC: UIAlertController?
 
     // In die Live-Ansicht: Kopfzeile weg (Panel füllt den Bildschirm), Passwort aus dem Anmeldedialog merken
     // (für ältere Firmware, die SOCApp.savePassword noch nicht selbst aufruft). Wie in der Android-App.
@@ -190,7 +200,9 @@ final class WebViewController: UIViewController {
             tsPick: function () { post('tsPick'); },
             tsConnected: function () { post('tsConnected'); },
             tsLogout: function () { post('tsLogout'); },
-            tsRestart: function () { post('tsRestart'); }
+            tsRestart: function () { post('tsRestart'); },
+            gpsUpdate: function () { post('gpsUpdate'); },
+            gpsAuto: function (on) { post('gpsAuto', [!!on]); }
           };
         })();
         """
@@ -214,6 +226,7 @@ final class WebViewController: UIViewController {
             "pick": pickMode,
             "error": lastError,
             "version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
+            "gps_auto": Prefs.gpsAuto,
         ]
         pickMode = false
         guard let d = try? JSONSerialization.data(withJSONObject: o), let s = String(data: d, encoding: .utf8) else { return "{}" }
@@ -374,6 +387,11 @@ extension WebViewController: WKScriptMessageHandler, WKScriptMessageHandlerWithR
         case "tsRestart":
             tsStop()
             openPanel()
+        case "gpsUpdate":
+            gpsUpdate(loud: true)
+        case "gpsAuto":
+            Prefs.gpsAuto = bool(0, false)
+            if Prefs.gpsAuto && !phoneLoc.allowed { gpsUpdate(loud: true) }   // fragt einmal nach der Erlaubnis
         default:
             break
         }
@@ -423,6 +441,12 @@ extension WebViewController: WKNavigationDelegate {
         // Alles andere (Wiki, GitHub, Tailscale-Anmeldung …) im Browser öffnen
         openExternal(u)
         decisionHandler(.cancel)
+    }
+
+    // Live-Ansicht geladen: Standort still nachschicken (wenn eingeschaltet, höchstens alle 5 min)
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard let u = webView.url, isPanel(u), Prefs.gpsAuto, Date().timeIntervalSince(gpsLast) > 300 else { return }
+        gpsUpdate(loud: false)
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
@@ -477,6 +501,171 @@ extension WebViewController: WKUIDelegate {
         ac.addAction(UIAlertAction(title: L.cancel, style: .cancel) { _ in completionHandler(nil) })
         ac.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(ac.textFields?.first?.text) })
         present(ac, animated: true)
+    }
+}
+
+// MARK: - GPS erneuern (Standort des iPhones ans Panel)
+
+extension WebViewController {
+    /// loud = Knopf (fragt nach der Erlaubnis, zeigt das Ergebnis), sonst still beim Öffnen
+    fileprivate func gpsUpdate(loud: Bool) {
+        guard !gpsBusy else { return }
+        gpsBusy = true
+        phoneLoc.get(ask: loud) { [weak self] loc, err in
+            guard let self = self else { return }
+            guard let loc = loc else {
+                self.gpsBusy = false
+                if loud, let e = err { self.note(e) }
+                return
+            }
+            Task { @MainActor in
+                let msg = await self.gpsSend(loc)
+                self.gpsBusy = false
+                if msg.ok { self.gpsLast = Date() }
+                if loud { self.note(msg.text) }
+            }
+        }
+    }
+
+    @MainActor
+    private func gpsSend(_ l: CLLocation) async -> (ok: Bool, text: String) {
+        let vh = viewHost
+        guard !vh.isEmpty, let url = URL(string: "http://\(vh)/api/gps"), let base = URL(string: "http://\(vh)/") else {
+            return (false, L.de ? "Kein Panel verbunden." : "No panel connected.")
+        }
+        var p: [String: Any] = ["lat": l.coordinate.latitude, "lon": l.coordinate.longitude, "t": Int(Date().timeIntervalSince1970)]
+        if l.verticalAccuracy >= 0 { p["alt"] = l.altitude }
+        if l.horizontalAccuracy >= 0 { p["acc"] = l.horizontalAccuracy }
+        guard let body = try? JSONSerialization.data(withJSONObject: ["phone": p]) else { return (false, "JSON") }
+        let store = web.configuration.websiteDataStore.httpCookieStore
+        do {
+            var (code, data) = try await post(url, body, cookies: await cookies(store, for: base))
+            if code == 401, await login(base, store) {
+                (code, data) = try await post(url, body, cookies: await cookies(store, for: base))
+            }
+            let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+            if code == 200, obj?["phone"] as? Bool == true {
+                let acc = l.horizontalAccuracy >= 0 ? " (± \(Int(l.horizontalAccuracy.rounded())) m)" : ""
+                return (true, (L.de ? "Standort ans Panel geschickt" : "Location sent to the panel") + acc)
+            }
+            if let e = obj?["error"] as? String, !e.isEmpty { return (false, e) }
+            if code == 200 || code == 404 {
+                return (false, L.de ? "Das Panel kennt das noch nicht – bitte Firmware aktualisieren (ab 0.2.50)."
+                                    : "The panel does not support this yet – please update the firmware (0.2.50 or later).")
+            }
+            if code == 401 {
+                return (false, L.de ? "Anmeldung am Panel fehlt – einmal die Live-Ansicht öffnen und das Passwort eingeben."
+                                    : "Not signed in to the panel – open the live view once and enter the password.")
+            }
+            return (false, (L.de ? "Fehler " : "Error ") + String(code))
+        } catch {
+            return (false, L.de ? "Panel nicht erreichbar." : "Panel not reachable.")
+        }
+    }
+
+    private func cookies(_ store: WKHTTPCookieStore, for base: URL) async -> [HTTPCookie] {
+        let all: [HTTPCookie] = await withCheckedContinuation { c in store.getAllCookies { c.resume(returning: $0) } }
+        let host = base.host?.lowercased() ?? ""
+        return all.filter { ck in
+            let d = ck.domain.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+            return host == d || host.hasSuffix("." + d)
+        }
+    }
+
+    private func post(_ url: URL, _ body: Data, cookies: [HTTPCookie]) async throws -> (Int, Data) {
+        var r = URLRequest(url: url, timeoutInterval: 8)
+        r.httpMethod = "POST"
+        r.httpBody = body
+        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        r.httpShouldHandleCookies = false
+        for (k, v) in HTTPCookie.requestHeaderFields(with: cookies) { r.setValue(v, forHTTPHeaderField: k) }
+        let (data, resp) = try await URLSession.shared.data(for: r)
+        return ((resp as? HTTPURLResponse)?.statusCode ?? 0, data)
+    }
+
+    /// Mit dem gespeicherten Passwort anmelden; das Cookie kommt auch in die WebView
+    private func login(_ base: URL, _ store: WKHTTPCookieStore) async -> Bool {
+        let pw = Prefs.password
+        guard !pw.isEmpty, let url = URL(string: "api/auth", relativeTo: base),
+              let body = try? JSONSerialization.data(withJSONObject: ["pw": pw]) else { return false }
+        var r = URLRequest(url: url, timeoutInterval: 8)
+        r.httpMethod = "POST"
+        r.httpBody = body
+        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        r.httpShouldHandleCookies = false
+        guard let res = try? await URLSession.shared.data(for: r), let h = res.1 as? HTTPURLResponse, h.statusCode == 200,
+              let sc = h.value(forHTTPHeaderField: "Set-Cookie") else { return false }
+        let cks = HTTPCookie.cookies(withResponseHeaderFields: ["Set-Cookie": sc], for: base)
+        for ck in cks { await withCheckedContinuation { c in store.setCookie(ck) { c.resume() } } }
+        return !cks.isEmpty
+    }
+
+    /// Kurzer Hinweis, verschwindet von selbst
+    fileprivate func note(_ s: String) {
+        noteVC?.dismiss(animated: false)
+        guard presentedViewController == nil else { return }
+        let ac = UIAlertController(title: nil, message: s, preferredStyle: .alert)
+        noteVC = ac
+        present(ac, animated: true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak ac] in ac?.dismiss(animated: true) }
+    }
+}
+
+/// Standort einmal holen (nur „Beim Verwenden der App“)
+final class PhoneLocation: NSObject, CLLocationManagerDelegate {
+    private let lm = CLLocationManager()
+    private var done: ((CLLocation?, String?) -> Void)?
+
+    override init() {
+        super.init()
+        lm.delegate = self
+        lm.desiredAccuracy = kCLLocationAccuracyHundredMeters
+    }
+
+    var allowed: Bool { lm.authorizationStatus == .authorizedWhenInUse || lm.authorizationStatus == .authorizedAlways }
+
+    private var denied: String {
+        L.de ? "Standort für S.O.C. Live ist nicht erlaubt (Einstellungen → S.O.C. Live → Standort)."
+             : "Location is not allowed for S.O.C. Live (Settings → S.O.C. Live → Location)."
+    }
+
+    /// ask = Erlaubnis fragen, falls noch nicht entschieden
+    func get(ask: Bool, _ cb: @escaping (CLLocation?, String?) -> Void) {
+        guard done == nil else { return }
+        switch lm.authorizationStatus {
+        case .notDetermined:
+            guard ask else { cb(nil, nil); return }
+            done = cb
+            lm.requestWhenInUseAuthorization()   // weiter in locationManagerDidChangeAuthorization
+        case .denied, .restricted:
+            cb(nil, denied)
+        default:
+            if let l = lm.location, -l.timestamp.timeIntervalSinceNow < 120 { cb(l, nil); return }
+            done = cb
+            lm.requestLocation()
+        }
+    }
+
+    func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
+        guard done != nil else { return }
+        switch m.authorizationStatus {
+        case .notDetermined: return
+        case .authorizedWhenInUse, .authorizedAlways: m.requestLocation()
+        default: finish(nil, denied)
+        }
+    }
+
+    func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) { finish(locs.last, nil) }
+
+    func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {
+        let l = m.location
+        finish(l, l == nil ? (L.de ? "Kein Standort – sind die Ortungsdienste eingeschaltet?" : "No location – are location services turned on?") : nil)
+    }
+
+    private func finish(_ l: CLLocation?, _ e: String?) {
+        let cb = done
+        done = nil
+        DispatchQueue.main.async { cb?(l, e) }
     }
 }
 

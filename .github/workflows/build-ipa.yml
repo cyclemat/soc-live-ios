@@ -1,11 +1,18 @@
 # Baut S.O.C. Live als unsignierte .ipa und legt sie als Vorab-Version (Release) ab.
-# Nur von Hand starten: Actions -> "IPA bauen" -> Run workflow (bzw. gh workflow run build-ipa.yml --ref <zweig>).
+# Startet bei jedem Push auf den Zweig "beta" und von Hand: Actions -> "IPA bauen" -> Run workflow
+# (bzw. gh workflow run build-ipa.yml --ref <zweig>). Oeffentliches Repo = keine Kosten fuer die Mac-Laeufe.
 # Unsigniert = beim Aufspielen signiert Sideloadly/AltStore mit der eigenen Apple-ID (kostenlos: 7 Tage gueltig).
 # Mit eingebautem Tailscale (soctun/, per gomobile).
 name: IPA bauen
 
 on:
+  push:
+    branches: [beta]
   workflow_dispatch:
+
+concurrency:
+  group: build-ipa
+  cancel-in-progress: true
 
 permissions:
   contents: write

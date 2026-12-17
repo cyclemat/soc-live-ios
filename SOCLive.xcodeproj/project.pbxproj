@@ -212,7 +212,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.2.31;
+				MARKETING_VERSION = 0.2.50;
 				OTHER_LDFLAGS = "-lresolv";
 				PRODUCT_BUNDLE_IDENTIFIER = de.simpleopencamper.live;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -240,7 +240,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.2.31;
+				MARKETING_VERSION = 0.2.50;
 				OTHER_LDFLAGS = "-lresolv";
 				PRODUCT_BUNDLE_IDENTIFIER = de.simpleopencamper.live;
 				PRODUCT_NAME = "$(TARGET_NAME)";

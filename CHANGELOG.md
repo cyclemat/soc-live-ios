@@ -2,6 +2,15 @@
 
 *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.50 – in Arbeit *(Beta)*
+
+**Neu**
+- **GPS erneuern**: Auf der Einrichtung (zwei Finger eine Sekunde drücken) schickt der Knopf „GPS erneuern“ den
+  Standort des iPhones ans Panel – für Wetter, Uhrzeit und Regeln, wenn kein GPS-Modul im Fahrzeug ist. Optional
+  „Beim Öffnen der App automatisch schicken“ (höchstens alle 5 min). Standort nur „Beim Verwenden der App“, nie im
+  Hintergrund. Braucht Panel-Firmware ab 0.2.50 (GPS-Quelle „Handy“).
+- **Bau auf GitHub**: Jeder Push auf den Zweig `beta` baut die IPA (Vorab-Version „v…-beta“).
+
 ## 0.2.31 – 2026-12-06 *(Beta)*
 
 **Geändert**

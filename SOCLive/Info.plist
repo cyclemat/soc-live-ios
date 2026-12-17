@@ -9,6 +9,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>„GPS erneuern“ schickt den Standort des iPhones an dein Panel (Wetter, Uhrzeit, Regeln) – nur wenn du es einschaltest, nie im Hintergrund. / “Update GPS” sends the iPhone’s location to your panel (weather, time, rules) – only when you turn it on, never in the background.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>S.O.C. Live verbindet sich mit deinem Panel im WLAN. / S.O.C. Live connects to your panel on the Wi-Fi.</string>
 	<key>UIApplicationSceneManifest</key>
